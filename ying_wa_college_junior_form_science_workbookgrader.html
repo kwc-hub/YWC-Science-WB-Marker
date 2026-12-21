@@ -1,0 +1,3373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ying Wa College — Junior Form Science WorkbookGrader</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (UI) + Noto Serif TC (Chinese heritage name/motto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    // Configure Ying Wa College heritage color tokens (Deep Forest Green, Crimson Red, Antique Gold)
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif']
+          },
+          colors: {
+            ywc: {
+              green: {
+                50: '#eef6f2',
+                100: '#d6ebe1',
+                200: '#add6c3',
+                300: '#7ab99e',
+                400: '#499776',
+                500: '#2b7a5a',
+                600: '#1f6247',
+                700: '#184d38',
+                800: '#123c2c',
+                900: '#0c2a1f',
+                950: '#061912'
+              },
+              red: {
+                50: '#fdf2f3',
+                100: '#fae3e6',
+                200: '#f5c7cc',
+                300: '#ec9fa8',
+                400: '#dd6c79',
+                500: '#c3404f',
+                600: '#a32436',
+                700: '#881b2b',
+                800: '#701926',
+                900: '#5d1822'
+              },
+              gold: {
+                50: '#fcf9f0',
+                100: '#f6eed6',
+                200: '#ecdaa5',
+                300: '#dec16d',
+                400: '#d1a843',
+                500: '#be8f2b',
+                600: '#9f7021',
+                700: '#7d531c'
+              },
+              cream: '#f4f6f3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle school-tie inspired heritage accent stripe */
+    .ywc-ribbon {
+      background: linear-gradient(
+        90deg,
+        #123c2c 0%,
+        #184d38 36%,
+        #d1a843 36%,
+        #d1a843 38.5%,
+        #881b2b 38.5%,
+        #a32436 61.5%,
+        #d1a843 61.5%,
+        #d1a843 64%,
+        #184d38 64%,
+        #123c2c 100%
+      );
+    }
+
+    /* Clean subtle campus grid background on auth view */
+    .ywc-auth-bg {
+      background-color: #f4f6f3;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(24, 77, 56, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(136, 27, 43, 0.07) 0%, transparent 44%),
+        radial-gradient(circle at 50% 0%, rgba(209, 168, 67, 0.09) 0%, transparent 36%);
+    }
+
+    /* Smooth scrollbar for long reports */
+    .ywc-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .ywc-scroll::-webkit-scrollbar-thumb {
+      background-color: #c7d4cd;
+      border-radius: 9999px;
+    }
+    .ywc-scroll::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+
+    /* Clean printable grading report styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #report-modal {
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #report-modal > div {
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #report-scroll-body {
+        overflow: visible !important;
+        padding: 12px 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-ywc-cream text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Boot Loading Screen -->
+  <div id="boot-loader" class="no-print fixed inset-0 bg-ywc-cream z-50 flex flex-col items-center justify-center p-4">
+    <div class="w-16 h-16 mb-4 animate-pulse drop-shadow-md">
+      <!-- Custom Ying Wa College Junior Science Shield Crest (SVG) -->
+      <svg viewBox="0 0 80 92" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M40 3 L74 14 V44 C74 66 58 81 40 89 C22 81 6 66 6 44 V14 Z" fill="#184d38" stroke="#d1a843" stroke-width="3.5" />
+        <path d="M40 6 L70.5 16 V44 C70.5 63 56.5 77 40 84.5 Z" fill="#881b2b" />
+        <path d="M40 3 L74 14 V44 C74 66 58 81 40 89 C22 81 6 66 6 44 V14 Z" fill="none" stroke="#d1a843" stroke-width="2.5" />
+        <!-- Conical flask motif -->
+        <path d="M35 22 H45 V33 L54 53 C55.5 56.2 53.2 59.5 49.6 59.5 H30.4 C26.8 59.5 24.5 56.2 26 53 L35 33 Z" fill="#ffffff" fill-opacity="0.96" stroke="#d1a843" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M29.4 49 H50.6 L53 54 C53.7 55.6 52.5 57.5 50.5 57.5 H29.5 C27.5 57.5 26.3 55.6 27 54 Z" fill="#184d38" />
+        <circle cx="38" cy="44" r="2" fill="#d1a843" />
+        <circle cx="43" cy="39" r="1.5" fill="#a32436" />
+        <!-- Open book bar at bottom -->
+        <path d="M22 65 Q31 62 40 66 Q49 62 58 65 V70 Q49 67 40 71 Q31 67 22 70 Z" fill="#f6eed6" stroke="#d1a843" stroke-width="1" />
+        <text x="40" y="19" text-anchor="middle" fill="#f6eed6" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" letter-spacing="1.2">1818</text>
+      </svg>
+    </div>
+    <h1 class="text-lg font-extrabold text-ywc-green-900 tracking-tight">Ying Wa College · Junior Science</h1>
+    <p class="text-xs font-serif text-ywc-red-700 mt-0.5 tracking-widest">篤信善行 · Steadfast Faith, Beneficent Deeds</p>
+    <p class="text-[11px] text-slate-500 mt-2">Initializing WorkbookGrader &amp; Unit 1 answer key...</p>
+  </div>
+
+  <!-- Global Loading Overlay (Used during AI OCR & Grading) -->
+  <div id="grading-overlay" class="no-print fixed inset-0 bg-ywc-green-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-ywc-gold-300/60">
+      <div class="h-1.5 ywc-ribbon"></div>
+      <div class="p-6 sm:p-8 text-center">
+        <div class="relative w-16 h-16 mx-auto mb-5">
+          <div class="absolute inset-0 rounded-full border-4 border-ywc-green-100"></div>
+          <div class="absolute inset-0 rounded-full border-4 border-ywc-green-700 border-t-ywc-red-600 animate-spin"></div>
+          <div class="absolute inset-0 flex items-center justify-center text-ywc-green-700">
+            <i data-lucide="scan-text" class="w-6 h-6"></i>
+          </div>
+        </div>
+        <h3 id="grading-overlay-title" class="text-lg font-bold text-ywc-green-900 mb-1.5">Running OCR &amp; Grading...</h3>
+        <p id="grading-status-text" class="text-sm text-slate-500 mb-5">Reading your PDF workbook...</p>
+        <!-- Step-by-step progress tracker -->
+        <div class="text-left space-y-2.5 bg-ywc-green-50/60 rounded-xl p-4 border border-ywc-green-100 text-xs">
+          <div id="step-1" class="flex items-center gap-2.5 text-ywc-green-700 font-semibold">
+            <span class="w-5 h-5 rounded-full bg-ywc-green-100 flex items-center justify-center shrink-0">1</span>
+            <span>Reading uploaded PDF pages</span>
+          </div>
+          <div id="step-2" class="flex items-center gap-2.5 text-slate-400">
+            <span class="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center shrink-0">2</span>
+            <span>Running OCR on handwritten/printed answers</span>
+          </div>
+          <div id="step-3" class="flex items-center gap-2.5 text-slate-400">
+            <span class="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center shrink-0">3</span>
+            <span>Marking against Model Answer Key</span>
+          </div>
+          <div id="step-4" class="flex items-center gap-2.5 text-slate-400">
+            <span class="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center shrink-0">4</span>
+            <span>Generating explanations &amp; comments</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Header (Shown after Login) -->
+  <header id="app-header" class="no-print hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-ywc-green-100 shadow-sm">
+    <!-- Thin Ying Wa Tie-Stripe Accent Ribbon -->
+    <div class="h-1.5 w-full ywc-ribbon"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Compact Shield Crest -->
+        <div class="w-9 h-10 shrink-0 drop-shadow-sm">
+          <svg viewBox="0 0 80 92" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Ying Wa College Junior Science Crest">
+            <path d="M40 3 L74 14 V44 C74 66 58 81 40 89 C22 81 6 66 6 44 V14 Z" fill="#184d38" stroke="#d1a843" stroke-width="3.5" />
+            <path d="M40 6 L70.5 16 V44 C70.5 63 56.5 77 40 84.5 Z" fill="#881b2b" />
+            <path d="M40 3 L74 14 V44 C74 66 58 81 40 89 C22 81 6 66 6 44 V14 Z" fill="none" stroke="#d1a843" stroke-width="2.5" />
+            <path d="M35 22 H45 V33 L54 53 C55.5 56.2 53.2 59.5 49.6 59.5 H30.4 C26.8 59.5 24.5 56.2 26 53 L35 33 Z" fill="#ffffff" stroke="#d1a843" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M29.4 49 H50.6 L53 54 C53.7 55.6 52.5 57.5 50.5 57.5 H29.5 C27.5 57.5 26.3 55.6 27 54 Z" fill="#184d38" />
+            <circle cx="38" cy="44" r="2" fill="#d1a843" />
+            <circle cx="43" cy="39" r="1.5" fill="#a32436" />
+            <path d="M22 65 Q31 62 40 66 Q49 62 58 65 V70 Q49 67 40 71 Q31 67 22 70 Z" fill="#f6eed6" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-extrabold tracking-tight text-ywc-green-900 truncate">Ying Wa College</span>
+            <span class="hidden md:inline font-serif text-xs font-bold text-ywc-red-700 shrink-0">英華書院</span>
+            <span id="header-role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0"></span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate flex items-center gap-1.5">
+            <span class="font-semibold text-ywc-green-700">Junior Form Science (S.1–S.3)</span>
+            <span class="text-slate-300 hidden sm:inline">•</span>
+            <span id="header-storage-badge" class="text-slate-400 hidden sm:inline">Syncing...</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Quick Lab Reference Guide Button -->
+        <button id="open-lab-guide-btn" type="button" class="px-3 py-2 rounded-xl bg-ywc-gold-50 hover:bg-ywc-gold-100 border border-ywc-gold-300 text-ywc-gold-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Lab Guide</span>
+        </button>
+
+        <div class="text-right hidden lg:block pl-1">
+          <p id="header-user-name" class="text-xs font-bold text-ywc-green-900 leading-tight"></p>
+          <p id="header-user-email" class="text-[11px] text-slate-500 leading-tight"></p>
+        </div>
+
+        <button id="logout-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-ywc-red-50 hover:border-ywc-red-200 hover:text-ywc-red-700 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== AUTHENTICATION VIEW ==================== -->
+    <section id="auth-view" class="no-print hidden min-h-[calc(100vh-5rem)] flex items-center justify-center py-4 ywc-auth-bg rounded-3xl">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-ywc-green-100 overflow-hidden">
+        <!-- Brand Hero Header -->
+        <div class="h-1.5 w-full ywc-ribbon"></div>
+        <div class="bg-gradient-to-br from-ywc-green-900 via-ywc-green-800 to-ywc-green-700 px-6 py-7 text-white text-center relative overflow-hidden">
+          <!-- Decorative translucent crest circle -->
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-ywc-red-700/25 blur-xl pointer-events-none"></div>
+          <div class="absolute -left-8 -bottom-8 w-28 h-28 rounded-full bg-ywc-gold-400/20 blur-xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="w-16 h-[74px] mb-3 drop-shadow-lg">
+              <svg viewBox="0 0 80 92" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M40 3 L74 14 V44 C74 66 58 81 40 89 C22 81 6 66 6 44 V14 Z" fill="#184d38" stroke="#d1a843" stroke-width="3.5" />
+                <path d="M40 6 L70.5 16 V44 C70.5 63 56.5 77 40 84.5 Z" fill="#881b2b" />
+                <path d="M40 3 L74 14 V44 C74 66 58 81 40 89 C22 81 6 66 6 44 V14 Z" fill="none" stroke="#d1a843" stroke-width="2.5" />
+                <path d="M35 22 H45 V33 L54 53 C55.5 56.2 53.2 59.5 49.6 59.5 H30.4 C26.8 59.5 24.5 56.2 26 53 L35 33 Z" fill="#ffffff" stroke="#d1a843" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M29.4 49 H50.6 L53 54 C53.7 55.6 52.5 57.5 50.5 57.5 H29.5 C27.5 57.5 26.3 55.6 27 54 Z" fill="#184d38" />
+                <circle cx="38" cy="44" r="2" fill="#d1a843" />
+                <circle cx="43" cy="39" r="1.5" fill="#a32436" />
+                <path d="M22 65 Q31 62 40 66 Q49 62 58 65 V70 Q49 67 40 71 Q31 67 22 70 Z" fill="#f6eed6" stroke="#d1a843" stroke-width="1" />
+                <text x="40" y="19" text-anchor="middle" fill="#f6eed6" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" letter-spacing="1.2">1818</text>
+              </svg>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/10 border border-ywc-gold-300/40 text-[10px] font-bold uppercase tracking-widest text-ywc-gold-200 mb-2">
+              <span>Est. 1818</span>
+              <span>•</span>
+              <span>S.1 – S.3 Integrated Science</span>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Ying Wa College</h1>
+            <p class="font-serif text-sm text-ywc-gold-200 tracking-widest mt-0.5">英華書院 · 篤信善行</p>
+            <p class="text-xs text-ywc-green-100 mt-2 leading-relaxed max-w-xs">
+              Junior Form Science WorkbookGrader — OCR marking, explanations &amp; mandatory corrections.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-7 space-y-5">
+          <!-- Login / Register Toggle -->
+          <div class="grid grid-cols-2 bg-ywc-green-50 p-1 rounded-xl text-xs font-bold border border-ywc-green-100">
+            <button id="auth-tab-login" type="button" class="py-2 rounded-lg bg-white text-ywc-green-900 shadow-sm transition-all">Sign In</button>
+            <button id="auth-tab-register" type="button" class="py-2 rounded-lg text-slate-500 hover:text-ywc-green-800 transition-all">Create Account</button>
+          </div>
+
+          <form id="auth-form" class="space-y-3.5">
+            <!-- Name field (Register only) -->
+            <div id="auth-name-wrap" class="hidden">
+              <label for="auth-name" class="block text-xs font-semibold text-slate-600 mb-1">Full Name (English)</label>
+              <input id="auth-name" type="text" placeholder="e.g., Chan Tai Man" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ywc-green-600 focus:border-ywc-green-600 outline-none" />
+            </div>
+
+            <!-- Role selection (Register only) -->
+            <div id="auth-role-wrap" class="hidden">
+              <span class="block text-xs font-semibold text-slate-600 mb-1.5">I am a...</span>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="auth-role-student" type="button" data-role="student" class="py-2.5 px-3 rounded-xl border-2 border-ywc-green-700 bg-ywc-green-50 text-ywc-green-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="book-open" class="w-4 h-4"></i>
+                  <span>Student (Ying Wa Boy)</span>
+                </button>
+                <button id="auth-role-teacher" type="button" data-role="teacher" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:border-slate-300 transition-all">
+                  <i data-lucide="presentation" class="w-4 h-4"></i>
+                  <span>Science Teacher</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Student Class, Class No., & House Details (Register + Student role only) -->
+            <div id="auth-student-meta-wrap" class="hidden space-y-3 bg-ywc-green-50/70 border border-ywc-green-100 rounded-2xl p-3.5">
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="auth-form-level" class="block text-[11px] font-bold text-ywc-green-800 mb-1">Form</label>
+                  <select id="auth-form-level" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-ywc-green-600 outline-none">
+                    <option value="1">S.1</option>
+                    <option value="2">S.2</option>
+                    <option value="3">S.3</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="auth-class-letter" class="block text-[11px] font-bold text-ywc-green-800 mb-1">Class</label>
+                  <select id="auth-class-letter" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-ywc-green-600 outline-none">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="auth-class-no" class="block text-[11px] font-bold text-ywc-green-800 mb-1">Class No.</label>
+                  <input id="auth-class-no" type="number" min="1" max="45" placeholder="12" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-ywc-green-600 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label for="auth-house" class="block text-[11px] font-bold text-ywc-green-800 mb-1">House (社別)</label>
+                <select id="auth-house" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-ywc-green-600 outline-none">
+                  <option value="Hoh Fuk Tong">Hoh Fuk Tong (H) — Eagle</option>
+                  <option value="Leung Faat">Leung Faat (L) — Buffalo</option>
+                  <option value="Milne">Milne (M) — Unicorn</option>
+                  <option value="Morrison">Morrison (O) — Dragon</option>
+                  <option value="Noble">Noble (N) — Lion</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="auth-email" class="block text-xs font-semibold text-slate-600 mb-1">School Email Address</label>
+              <input id="auth-email" type="email" required placeholder="s1a12@yingwa.edu.hk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ywc-green-600 focus:border-ywc-green-600 outline-none" />
+            </div>
+
+            <div>
+              <label for="auth-password" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+              <input id="auth-password" type="password" required minlength="4" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ywc-green-600 focus:border-ywc-green-600 outline-none" />
+            </div>
+
+            <div id="auth-error" class="hidden rounded-xl bg-ywc-red-50 border border-ywc-red-200 px-3.5 py-2.5 text-xs font-medium text-ywc-red-700"></div>
+
+            <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-ywc-green-700 hover:bg-ywc-green-800 text-white text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-2 border border-ywc-green-800">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span id="auth-submit-text">Sign In</span>
+            </button>
+          </form>
+
+          <p class="text-[11px] text-center text-slate-400 leading-relaxed">
+            Students sign in with their email to upload workbook PDFs, record scores, and submit corrections.<br />
+            <span class="italic text-ywc-green-700/80">“Simple and Unadorned, Outstanding but Humble”</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TEACHER DASHBOARD ==================== -->
+    <section id="teacher-view" class="no-print hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ywc-red-50 border border-ywc-red-200 text-ywc-red-700 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+            <i data-lucide="microscope" class="w-3 h-3"></i>
+            <span>Integrated Science Panel</span>
+          </div>
+          <h1 class="text-2xl font-extrabold text-ywc-green-900">Teacher Dashboard</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Manage S.1–S.3 model answers, monitor class OCR scores, export marks, and leave feedback.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="t-export-csv-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-ywc-gold-50 border border-ywc-gold-300 text-ywc-gold-700 text-sm font-bold shadow-sm inline-flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+          <button id="t-new-assign-btn" type="button" class="px-4 py-2.5 rounded-xl bg-ywc-green-700 hover:bg-ywc-green-800 text-white text-sm font-bold shadow-sm inline-flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>New Model Answer</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Teacher Stats Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-ywc-green-100 shadow-sm border-t-4 border-t-ywc-green-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Assignments</span>
+            <div class="w-8 h-8 rounded-lg bg-ywc-green-50 text-ywc-green-700 flex items-center justify-center"><i data-lucide="book-marked" class="w-4 h-4"></i></div>
+          </div>
+          <p id="t-stat-assignments" class="text-2xl font-extrabold text-ywc-green-900">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-ywc-green-100 shadow-sm border-t-4 border-t-ywc-gold-500">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Submissions</span>
+            <div class="w-8 h-8 rounded-lg bg-ywc-gold-50 text-ywc-gold-700 flex items-center justify-center"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+          </div>
+          <p id="t-stat-submissions" class="text-2xl font-extrabold text-ywc-green-900">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-ywc-green-100 shadow-sm border-t-4 border-t-emerald-600">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Score</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+          </div>
+          <p id="t-stat-average" class="text-2xl font-extrabold text-ywc-green-900">—</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-ywc-red-100 shadow-sm border-t-4 border-t-ywc-red-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Corrections</span>
+            <div class="w-8 h-8 rounded-lg bg-ywc-red-50 text-ywc-red-700 flex items-center justify-center"><i data-lucide="alert-circle" class="w-4 h-4"></i></div>
+          </div>
+          <p id="t-stat-reviewed" class="text-2xl font-extrabold text-ywc-red-700">0</p>
+        </div>
+      </div>
+
+      <!-- Class Performance Snapshot Strip (Shown when submissions exist) -->
+      <div id="t-class-summary-wrap" class="hidden bg-white rounded-2xl border border-ywc-green-100 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-ywc-green-700"></i>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-ywc-green-900">Class Performance Snapshot</h2>
+        </div>
+        <div id="t-class-summary-grid" class="flex flex-wrap gap-2.5"></div>
+      </div>
+
+      <!-- Teacher Tabs -->
+      <div class="flex items-center gap-2 border-b border-ywc-green-100">
+        <button id="t-tab-submissions" type="button" class="px-4 py-2.5 text-sm font-bold border-b-2 border-ywc-green-700 text-ywc-green-800 transition-colors">Student Submissions</button>
+        <button id="t-tab-assignments" type="button" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800 transition-colors">Manage Assignments</button>
+      </div>
+
+      <!-- Teacher Tab 1: Student Submissions Table -->
+      <div id="t-panel-submissions" class="bg-white rounded-2xl border border-ywc-green-100 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-ywc-green-900">All Student Submissions</h2>
+              <p class="text-xs text-slate-500">Filter by class, house, assignment, or correction status.</p>
+            </div>
+            <span id="t-filtered-count" class="text-xs font-semibold text-ywc-green-700 bg-ywc-green-50 px-2.5 py-1 rounded-full self-start sm:self-auto">0 records</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-2">
+            <select id="t-filter-class" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-ywc-green-600">
+              <option value="all">All Classes</option>
+            </select>
+            <select id="t-filter-house" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-ywc-green-600">
+              <option value="all">All Houses</option>
+              <option value="Hoh Fuk Tong">Hoh Fuk Tong (H)</option>
+              <option value="Leung Faat">Leung Faat (L)</option>
+              <option value="Milne">Milne (M)</option>
+              <option value="Morrison">Morrison (O)</option>
+              <option value="Noble">Noble (N)</option>
+            </select>
+            <select id="t-filter-status" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-ywc-green-600">
+              <option value="all">All Statuses</option>
+              <option value="corrections_required">Corrections Required</option>
+              <option value="completed">Completed / Perfect</option>
+            </select>
+            <select id="t-filter-assignment" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-ywc-green-600">
+              <option value="all">All Assignments</option>
+            </select>
+            <select id="t-sort-by" class="col-span-2 lg:col-span-1 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-ywc-green-600">
+              <option value="latest">Sort: Latest First</option>
+              <option value="class">Sort: Class &amp; No.</option>
+              <option value="score_asc">Sort: Lowest Score</option>
+              <option value="score_desc">Sort: Highest Score</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto ywc-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-ywc-green-50/70 border-b border-ywc-green-100 text-xs font-semibold uppercase tracking-wider text-ywc-green-900">
+                <th class="py-3.5 px-5">Student / Class</th>
+                <th class="py-3.5 px-5">House</th>
+                <th class="py-3.5 px-5">Assignment</th>
+                <th class="py-3.5 px-5">Score (Orig → Latest)</th>
+                <th class="py-3.5 px-5">Attempts</th>
+                <th class="py-3.5 px-5">Status</th>
+                <th class="py-3.5 px-5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="t-submissions-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Teacher Tab 2: Assignments Grid -->
+      <div id="t-panel-assignments" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-t-form-filter="all" class="t-form-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-ywc-green-700 text-white transition-all">All Forms</button>
+          <button type="button" data-t-form-filter="S.1" class="t-form-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all">S.1</button>
+          <button type="button" data-t-form-filter="S.2" class="t-form-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all">S.2</button>
+          <button type="button" data-t-form-filter="S.3" class="t-form-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all">S.3</button>
+        </div>
+        <div id="t-assignments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STUDENT DASHBOARD ==================== -->
+    <section id="student-view" class="no-print hidden space-y-6">
+      <!-- Ying Wa Student Identity Banner -->
+      <div class="bg-gradient-to-r from-ywc-green-900 via-ywc-green-800 to-ywc-green-700 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-ywc-green-900 relative overflow-hidden">
+        <div class="absolute right-0 top-0 bottom-0 w-40 bg-gradient-to-l from-ywc-red-800/40 to-transparent pointer-events-none"></div>
+        <div class="relative z-10 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-ywc-gold-300/40 flex items-center justify-center shrink-0">
+            <i data-lucide="flask-conical" class="w-6 h-6 text-ywc-gold-300"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="s-welcome-name" class="text-xl font-extrabold tracking-tight">Welcome Back</h1>
+              <span id="s-class-pill" class="hidden px-2.5 py-0.5 rounded-full bg-ywc-gold-400/20 border border-ywc-gold-300/50 text-ywc-gold-200 text-[11px] font-bold"></span>
+              <span id="s-house-pill" class="hidden px-2.5 py-0.5 rounded-full bg-ywc-red-700/70 border border-ywc-red-400/50 text-white text-[11px] font-bold"></span>
+            </div>
+            <p class="text-xs text-ywc-green-100 mt-1">
+              Ying Wa College Junior Form Integrated Science · Upload your completed workbook PDF for OCR marking &amp; feedback.
+            </p>
+          </div>
+        </div>
+        <button id="student-open-lab-guide-btn" type="button" class="relative z-10 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-ywc-gold-300/40 text-white text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 transition-all">
+          <i data-lucide="book-open-check" class="w-4 h-4 text-ywc-gold-300"></i>
+          <span>Open Lab &amp; Unit 1 Guide</span>
+        </button>
+      </div>
+
+      <!-- Mandatory Corrections Callout Banner -->
+      <div id="student-corrections-banner" class="hidden bg-ywc-red-50 border border-ywc-red-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-ywc-red-100 text-ywc-red-700 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-ywc-red-900">Action Required: Corrections Pending</h3>
+            <p id="student-corrections-banner-text" class="text-xs text-ywc-red-700 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="student-banner-goto-history" type="button" class="px-4 py-2 rounded-xl bg-ywc-red-700 hover:bg-ywc-red-800 text-white text-xs font-semibold shadow-sm shrink-0 transition-all">
+          View &amp; Upload Corrections
+        </button>
+      </div>
+
+      <!-- Student Stats Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-ywc-green-100 shadow-sm border-t-4 border-t-ywc-green-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Workbooks Submitted</span>
+            <div class="w-8 h-8 rounded-lg bg-ywc-green-50 text-ywc-green-700 flex items-center justify-center"><i data-lucide="file-check" class="w-4 h-4"></i></div>
+          </div>
+          <p id="s-stat-completed" class="text-2xl font-extrabold text-ywc-green-900">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-ywc-green-100 shadow-sm border-t-4 border-t-ywc-gold-500">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Score</span>
+            <div class="w-8 h-8 rounded-lg bg-ywc-gold-50 text-ywc-gold-700 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></div>
+          </div>
+          <p id="s-stat-average" class="text-2xl font-extrabold text-ywc-green-900">—</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-ywc-red-100 shadow-sm border-t-4 border-t-ywc-red-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Corrections</span>
+            <div class="w-8 h-8 rounded-lg bg-ywc-red-50 text-ywc-red-700 flex items-center justify-center"><i data-lucide="refresh-cw" class="w-4 h-4"></i></div>
+          </div>
+          <p id="s-stat-pending" class="text-2xl font-extrabold text-ywc-red-700">0</p>
+        </div>
+      </div>
+
+      <!-- Student Tabs -->
+      <div class="flex items-center justify-between gap-2 border-b border-ywc-green-100 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button id="s-tab-assignments" type="button" class="px-4 py-2.5 text-sm font-bold border-b-2 border-ywc-green-700 text-ywc-green-800 transition-colors">Available Assignments</button>
+          <button id="s-tab-history" type="button" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800 transition-colors">My Score History</button>
+        </div>
+        <div id="s-form-filter-bar" class="flex items-center gap-1.5 pb-1.5">
+          <button type="button" data-s-form-filter="all" class="s-form-pill px-3 py-1 rounded-full text-xs font-bold bg-ywc-green-700 text-white transition-all">All</button>
+          <button type="button" data-s-form-filter="S.1" class="s-form-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all">S.1</button>
+          <button type="button" data-s-form-filter="S.2" class="s-form-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all">S.2</button>
+          <button type="button" data-s-form-filter="S.3" class="s-form-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all">S.3</button>
+        </div>
+      </div>
+
+      <!-- Student Tab 1: Available Assignments Grid -->
+      <div id="s-panel-assignments" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Student Tab 2: Score History Table -->
+      <div id="s-panel-history" class="hidden bg-white rounded-2xl border border-ywc-green-100 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100">
+          <h2 class="text-lg font-bold text-ywc-green-900">My Graded Reports</h2>
+          <p class="text-xs text-slate-500">Track your score improvements, read explanations, print reports, and upload corrected PDFs.</p>
+        </div>
+        <div class="overflow-x-auto ywc-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-ywc-green-50/70 border-b border-ywc-green-100 text-xs font-semibold uppercase tracking-wider text-ywc-green-900">
+                <th class="py-3.5 px-5">Assignment</th>
+                <th class="py-3.5 px-5">Score</th>
+                <th class="py-3.5 px-5">Status</th>
+                <th class="py-3.5 px-5">Date</th>
+                <th class="py-3.5 px-5">Teacher Comment</th>
+                <th class="py-3.5 px-5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="s-history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Ying Wa College Heritage Footer -->
+  <footer class="no-print border-t border-ywc-green-100 bg-white/80 py-4 px-4 text-center">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <p class="flex items-center gap-1.5 flex-wrap justify-center">
+        <span class="font-bold text-ywc-green-800">Ying Wa College</span>
+        <span class="font-serif text-ywc-red-700 font-semibold">英華書院</span>
+        <span class="text-slate-300">•</span>
+        <span>1 Ying Wa Street, Sham Shui Po, Kowloon</span>
+      </p>
+      <p class="flex items-center gap-1.5">
+        <span class="font-serif text-ywc-green-800">篤信善行</span>
+        <span class="text-slate-300">•</span>
+        <span>Junior Form Integrated Science (S.1–S.3)</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: CREATE ASSIGNMENT (TEACHER) ==================== -->
+  <div id="create-assignment-modal" class="no-print fixed inset-0 bg-ywc-green-950/55 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full max-h-[92vh] flex flex-col border border-ywc-green-100 overflow-hidden">
+      <div class="h-1.5 ywc-ribbon shrink-0"></div>
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-ywc-green-900">Publish Assignment &amp; Model Answer</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Upload a Model Answer PDF or paste a text answer key.</p>
+        </div>
+        <button id="close-create-assign-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="create-assign-form" class="p-6 space-y-4 overflow-y-auto ywc-scroll">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="sm:col-span-2">
+            <label for="assign-title" class="block text-xs font-semibold text-slate-600 mb-1">Assignment Title *</label>
+            <input id="assign-title" type="text" required placeholder="e.g., Unit 2: Looking at Living Things" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ywc-green-600 outline-none" />
+          </div>
+          <div>
+            <label for="assign-form-level" class="block text-xs font-semibold text-slate-600 mb-1">Form Level *</label>
+            <select id="assign-form-level" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-ywc-green-600 outline-none">
+              <option value="S.1">S.1</option>
+              <option value="S.2">S.2</option>
+              <option value="S.3">S.3</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="assign-subject" class="block text-xs font-semibold text-slate-600 mb-1">Subject / Book *</label>
+            <input id="assign-subject" type="text" required value="Junior Form Science (IS)" placeholder="e.g., Aristo Science 1A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ywc-green-600 outline-none" />
+          </div>
+          <div>
+            <label for="assign-due-date" class="block text-xs font-semibold text-slate-600 mb-1">Due Date (Optional)</label>
+            <input id="assign-due-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ywc-green-600 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="assign-description" class="block text-xs font-semibold text-slate-600 mb-1">Instructions / Description</label>
+          <textarea id="assign-description" rows="2" placeholder="Optional instructions (e.g., complete Section 2.1–2.3 and show workings)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-ywc-green-600 outline-none"></textarea>
+        </div>
+
+        <!-- Model Answer Source Switch -->
+        <div>
+          <span class="block text-xs font-semibold text-slate-600 mb-1.5">Model Answer Format</span>
+          <div class="grid grid-cols-2 bg-ywc-green-50 p-1 rounded-xl text-xs font-bold border border-ywc-green-100">
+            <button id="mode-pdf-btn" type="button" class="py-2 rounded-lg bg-white text-ywc-green-900 shadow-sm transition-all">Upload PDF</button>
+            <button id="mode-text-btn" type="button" class="py-2 rounded-lg text-slate-500 hover:text-ywc-green-800 transition-all">Paste Text Key</button>
+          </div>
+        </div>
+
+        <!-- PDF Upload Zone -->
+        <div id="model-pdf-wrap">
+          <div id="model-drop-zone" class="border-2 border-dashed border-ywc-green-200 rounded-2xl p-6 text-center cursor-pointer hover:border-ywc-green-600 hover:bg-ywc-green-50/40 transition-all">
+            <input id="model-pdf-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+            <div class="w-10 h-10 rounded-xl bg-ywc-green-50 text-ywc-green-700 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="file-up" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-800">Click or drag Model Answer PDF here</p>
+            <p class="text-xs text-slate-500 mt-1">.pdf only (max 4 MB; larger PDFs cached locally if over cloud limit)</p>
+            <div id="model-pdf-selected" class="hidden mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+              <i data-lucide="file-check" class="w-4 h-4"></i>
+              <span id="model-pdf-filename"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text Answer Key Area -->
+        <div id="model-text-wrap" class="hidden">
+          <label for="model-answer-text" class="block text-xs font-semibold text-slate-600 mb-1">Answer Key Text</label>
+          <textarea id="model-answer-text" rows="6" placeholder="1. T&#10;2. F&#10;3. observation (1m)&#10;..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-ywc-green-600 outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
+          <button id="cancel-create-assign-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button id="save-assign-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-ywc-green-700 hover:bg-ywc-green-800 text-white text-sm font-bold shadow-sm inline-flex items-center gap-2">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Publish Assignment</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: UPLOAD STUDENT WORKBOOK (STUDENT) ==================== -->
+  <div id="upload-workbook-modal" class="no-print fixed inset-0 bg-ywc-green-950/55 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full border border-ywc-green-100 overflow-hidden">
+      <div class="h-1.5 ywc-ribbon"></div>
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="upload-modal-heading" class="text-lg font-bold text-ywc-green-900">Submit Workbook PDF</h3>
+          <p id="upload-modal-assign-title" class="text-xs font-semibold text-ywc-green-700 mt-0.5"></p>
+        </div>
+        <button id="close-upload-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <!-- Correction Context Info -->
+        <div id="upload-correction-notice" class="hidden bg-ywc-gold-50 border border-ywc-gold-300 rounded-xl p-3.5 text-xs text-ywc-gold-700">
+          <p class="font-bold mb-1 flex items-center gap-1.5 text-ywc-red-800"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Correction Re-upload</p>
+          <p id="upload-correction-questions-text" class="text-slate-700"></p>
+        </div>
+
+        <!-- Optional Section Selector -->
+        <div id="upload-section-selector-wrap" class="hidden">
+          <label for="upload-section-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Which section(s) are in your PDF?</label>
+          <select id="upload-section-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-ywc-green-600 outline-none">
+            <option value="ALL">All Sections (Complete Unit)</option>
+          </select>
+        </div>
+
+        <div id="student-drop-zone" class="border-2 border-dashed border-ywc-green-200 rounded-2xl p-8 text-center cursor-pointer hover:border-ywc-green-600 hover:bg-ywc-green-50/40 transition-all">
+          <input id="student-pdf-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+          <div class="w-12 h-12 rounded-2xl bg-ywc-green-50 text-ywc-green-700 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">Drag &amp; drop your completed PDF here</p>
+          <p class="text-xs text-slate-500 mt-1">Supports scanned &amp; handwritten PDFs (.pdf only, max 4 MB)</p>
+          <div id="student-pdf-selected" class="hidden mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+            <i data-lucide="file-check" class="w-4 h-4"></i>
+            <span id="student-pdf-filename"></span>
+          </div>
+        </div>
+
+        <!-- Student Correction Reflection Note (Shown only during corrections) -->
+        <div id="upload-reflection-wrap" class="hidden">
+          <label for="upload-reflection-note" class="block text-xs font-semibold text-slate-600 mb-1">Self-Reflection: What did you fix? (Optional)</label>
+          <textarea id="upload-reflection-note" rows="2" placeholder="e.g., Fixed Bunsen burner flame comparison and re-read meniscus at eye level..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-ywc-green-600 outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button type="button" id="cancel-upload-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="button" id="submit-grade-btn" disabled class="px-5 py-2.5 rounded-xl bg-ywc-green-700 hover:bg-ywc-green-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm inline-flex items-center gap-2">
+            <i data-lucide="scan-text" class="w-4 h-4"></i>
+            <span id="submit-grade-btn-text">OCR &amp; Auto-Grade</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETAILED GRADING REPORT ==================== -->
+  <div id="report-modal" class="fixed inset-0 bg-ywc-green-950/65 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-6">
+    <div id="print-area" class="bg-ywc-cream rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col border border-ywc-gold-300/60 overflow-hidden">
+      <div class="h-1.5 ywc-ribbon shrink-0"></div>
+
+      <!-- Report Header -->
+      <div class="bg-white px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 gap-3">
+        <div class="min-w-0">
+          <div class="hidden print-only text-[11px] font-bold uppercase tracking-widest text-ywc-green-800 mb-1">
+            Ying Wa College (英華書院) · Junior Form Integrated Science Official Report
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="report-subject-badge" class="px-2.5 py-0.5 rounded-md bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200 text-xs font-semibold"></span>
+            <span id="report-status-badge"></span>
+            <span id="report-date" class="text-xs text-slate-400"></span>
+          </div>
+          <h3 id="report-title" class="text-lg font-bold text-ywc-green-900 mt-1 truncate"></h3>
+          <p id="report-student-info" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <div class="no-print flex items-center gap-1.5 shrink-0">
+          <button id="print-report-btn" type="button" class="px-3 py-2 rounded-xl bg-ywc-gold-50 hover:bg-ywc-gold-100 border border-ywc-gold-300 text-ywc-gold-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors" title="Print or Save as PDF">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Print</span>
+          </button>
+          <button id="close-report-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Attempt Switcher Bar -->
+      <div id="report-attempts-bar" class="no-print hidden bg-ywc-green-50/70 px-6 py-2.5 border-b border-ywc-green-100 flex items-center justify-between gap-3 flex-wrap shrink-0">
+        <div id="report-attempts-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div id="report-before-after" class="hidden items-center gap-2 text-xs font-bold bg-white px-3 py-1 rounded-lg border border-ywc-gold-300 text-ywc-green-900"></div>
+      </div>
+
+      <!-- Report Scrollable Body -->
+      <div id="report-scroll-body" class="p-5 sm:p-6 overflow-y-auto ywc-scroll space-y-5 flex-1">
+        <!-- Mandatory Correction Re-upload Banner -->
+        <div id="report-correction-callout" class="no-print hidden bg-ywc-red-50 border-2 border-ywc-red-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 text-ywc-red-800 font-bold text-sm">
+              <i data-lucide="alert-circle" class="w-5 h-5 text-ywc-red-700 shrink-0"></i>
+              <span>Corrections Required — Please Re-upload Fixed Version</span>
+            </div>
+            <p id="report-correction-list-text" class="text-xs text-ywc-red-700 leading-relaxed"></p>
+          </div>
+          <button id="report-upload-correction-btn" type="button" class="px-4 py-2.5 rounded-xl bg-ywc-red-700 hover:bg-ywc-red-800 text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-2 shrink-0 transition-all">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Upload Correction Version (PDF)</span>
+          </button>
+        </div>
+
+        <!-- Student Reflection Note (If submitted with this attempt) -->
+        <div id="report-reflection-box" class="hidden bg-ywc-gold-50 border border-ywc-gold-200 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-ywc-gold-700 mb-1">
+            <i data-lucide="pen-line" class="w-4 h-4"></i>
+            <h4 class="text-xs font-bold uppercase tracking-wider">Student Self-Reflection</h4>
+          </div>
+          <p id="report-reflection-text" class="text-xs text-slate-700 leading-relaxed italic"></p>
+        </div>
+
+        <!-- Score Summary Card -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-ywc-green-100 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Score for This Attempt</p>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="report-score-fraction" class="text-3xl font-extrabold text-ywc-green-900">0 / 0</span>
+                <span id="report-score-percent" class="text-lg font-bold px-2.5 py-0.5 rounded-lg">0%</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-1.5 text-ywc-green-800 font-semibold bg-ywc-green-50 border border-ywc-green-200 px-3 py-1.5 rounded-xl">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span id="report-correct-count">0 Correct</span>
+              </div>
+              <div id="report-partial-pill" class="hidden items-center gap-1.5 text-ywc-gold-700 font-semibold bg-ywc-gold-50 border border-ywc-gold-200 px-3 py-1.5 rounded-xl">
+                <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                <span id="report-partial-count">0 Partial</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-ywc-red-800 font-semibold bg-ywc-red-50 border border-ywc-red-200 px-3 py-1.5 rounded-xl">
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                <span id="report-wrong-count">0 Wrong</span>
+              </div>
+            </div>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div id="report-progress-bar" class="h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- OCR Transcription Summary -->
+        <div id="report-ocr-box" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-slate-800 mb-1.5">
+            <i data-lucide="scan-text" class="w-4 h-4 text-ywc-green-700"></i>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">OCR Transcription Summary</h4>
+          </div>
+          <p id="report-ocr-summary" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- Feedback & Comments Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-ywc-green-100 shadow-sm">
+            <div class="flex items-center gap-2 mb-2 text-ywc-green-800">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <h4 class="text-sm font-bold">Overall Automated Comment</h4>
+            </div>
+            <p id="report-ai-comment" class="text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-ywc-gold-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2 text-ywc-green-900">
+                <i data-lucide="message-square" class="w-4 h-4 text-ywc-red-700"></i>
+                <h4 class="text-sm font-bold">Teacher Comment</h4>
+              </div>
+              <span id="report-reviewed-badge" class="hidden text-xs font-semibold px-2 py-0.5 rounded-md bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200">Reviewed</span>
+            </div>
+            <div id="report-teacher-comment-readonly" class="text-sm text-slate-600 leading-relaxed italic"></div>
+            <div id="report-teacher-comment-editor" class="no-print hidden space-y-2.5">
+              <textarea id="teacher-comment-textarea" rows="3" placeholder="Write personalized feedback or encouragement for this student..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-ywc-green-600 outline-none text-sm"></textarea>
+              <div class="flex justify-end">
+                <button id="save-teacher-comment-btn" type="button" class="px-4 py-2 rounded-xl bg-ywc-green-700 hover:bg-ywc-green-800 text-white text-xs font-semibold shadow-sm transition-all">
+                  Save Comment
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question-by-Question Breakdown -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-ywc-green-900">Question-by-Question Breakdown</h4>
+            <div class="no-print inline-flex bg-ywc-green-100/70 p-1 rounded-xl text-xs font-semibold">
+              <button type="button" data-qfilter="all" class="q-filter-btn px-3 py-1 rounded-lg bg-white text-ywc-green-900 shadow-sm">All</button>
+              <button type="button" data-qfilter="wrong" class="q-filter-btn px-3 py-1 rounded-lg text-slate-600 hover:text-ywc-green-900">Wrong / Partial</button>
+              <button type="button" data-qfilter="correct" class="q-filter-btn px-3 py-1 rounded-lg text-slate-600 hover:text-ywc-green-900">Correct Only</button>
+            </div>
+          </div>
+          <div id="report-questions-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Signature Strip (Visible when printed) -->
+        <div class="hidden print-only pt-6 border-t border-slate-300 mt-6">
+          <div class="grid grid-cols-3 gap-6 text-xs text-slate-700">
+            <div>
+              <p class="font-bold mb-6">Teacher's Signature:</p>
+              <div class="border-b border-slate-500"></div>
+            </div>
+            <div>
+              <p class="font-bold mb-6">Parent's Signature:</p>
+              <div class="border-b border-slate-500"></div>
+            </div>
+            <div>
+              <p class="font-bold mb-6">Date Checked:</p>
+              <div class="border-b border-slate-500"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: JUNIOR FORM SCIENCE LAB & UNIT 1 REFERENCE GUIDE ==================== -->
+  <div id="lab-guide-modal" class="no-print fixed inset-0 bg-ywc-green-950/60 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-ywc-gold-300/60 overflow-hidden">
+      <div class="h-1.5 ywc-ribbon shrink-0"></div>
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-ywc-green-50 border border-ywc-green-200 text-ywc-green-700 flex items-center justify-center shrink-0">
+            <i data-lucide="flask-conical" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-ywc-green-900">Junior Form Science Lab &amp; Unit 1 Guide</h3>
+            <p class="text-xs text-slate-500">Quick reference for Ying Wa College S.1–S.3 Integrated Science (Aristo Unit 1).</p>
+          </div>
+        </div>
+        <button id="close-lab-guide-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Lab Guide Tabs -->
+      <div class="px-6 bg-ywc-green-50/60 border-b border-ywc-green-100 flex items-center gap-1 overflow-x-auto ywc-scroll shrink-0">
+        <button type="button" data-lab-tab="apparatus" class="lab-tab-btn whitespace-nowrap px-4 py-3 text-xs font-bold border-b-2 border-ywc-green-700 text-ywc-green-900">Apparatus (1.4)</button>
+        <button type="button" data-lab-tab="bunsen" class="lab-tab-btn whitespace-nowrap px-4 py-3 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800">Bunsen Burner (1.6)</button>
+        <button type="button" data-lab-tab="variables" class="lab-tab-btn whitespace-nowrap px-4 py-3 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800">Fair Test &amp; Variables (1.2)</button>
+        <button type="button" data-lab-tab="units" class="lab-tab-btn whitespace-nowrap px-4 py-3 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800">Units &amp; Lab Safety (1.3 / 1.5)</button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto ywc-scroll flex-1">
+        <!-- Tab 1: Apparatus -->
+        <div id="lab-panel-apparatus" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p class="text-xs text-slate-600">Standard S.1 apparatus labels from <strong>Unit 1.4 (p.13)</strong>. Vertical section diagrams must be drawn with a ruler, no shading, and open tops.</p>
+            <input id="apparatus-search" type="text" placeholder="Search apparatus..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-ywc-green-600 outline-none sm:w-48" />
+          </div>
+          <div id="apparatus-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+
+        <!-- Tab 2: Bunsen Burner -->
+        <div id="lab-panel-bunsen" class="hidden space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Air hole closed -->
+            <div class="bg-ywc-gold-50/70 border border-ywc-gold-200 rounded-2xl p-4 flex items-center gap-4">
+              <svg viewBox="0 0 90 150" class="w-20 h-32 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-label="Bunsen burner flame with air hole closed">
+                <!-- Yellow irregular flame -->
+                <path d="M36 74 Q26 52 38 35 Q34 22 48 10 Q56 26 51 42 Q64 56 54 74 Z" fill="#facc15" stroke="#eab308" stroke-width="1.5" />
+                <path d="M40 74 Q36 58 44 46 Q46 38 49 32 Q53 50 50 74 Z" fill="#fef08a" />
+                <!-- Chimney -->
+                <rect x="37" y="74" width="16" height="44" rx="1" fill="#e2e8f0" stroke="#475569" stroke-width="1.8" />
+                <!-- Collar + closed air hole -->
+                <rect x="34" y="114" width="22" height="14" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.8" />
+                <circle cx="45" cy="121" r="4" fill="#e2e8f0" stroke="#334155" stroke-width="1.4" />
+                <!-- Base -->
+                <rect x="20" y="128" width="50" height="12" rx="3" fill="#475569" />
+              </svg>
+              <div class="space-y-1 text-xs">
+                <h4 class="font-extrabold text-amber-900">Air Hole Closed</h4>
+                <p><span class="font-semibold">Shape:</span> Irregular</p>
+                <p><span class="font-semibold">Colour:</span> Yellow</p>
+                <p><span class="font-semibold">Temperature:</span> Lower</p>
+                <p><span class="font-semibold">Brightness:</span> Luminous</p>
+                <p><span class="font-semibold">Noise level:</span> Quiet</p>
+              </div>
+            </div>
+
+            <!-- Air hole open -->
+            <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 flex items-center gap-4">
+              <svg viewBox="0 0 90 150" class="w-20 h-32 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-label="Bunsen burner flame with air hole open">
+                <!-- Blue regular outer cone -->
+                <path d="M37 74 Q32 45 45 14 Q58 45 53 74 Z" fill="#38bdf8" fill-opacity="0.7" stroke="#0284c7" stroke-width="1.5" />
+                <!-- Bright inner cone -->
+                <path d="M40 74 Q39 54 45 38 Q51 54 50 74 Z" fill="#0369a1" />
+                <!-- Chimney -->
+                <rect x="37" y="74" width="16" height="44" rx="1" fill="#e2e8f0" stroke="#475569" stroke-width="1.8" />
+                <!-- Collar + open air hole -->
+                <rect x="34" y="114" width="22" height="14" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.8" />
+                <circle cx="45" cy="121" r="4" fill="#0f172a" stroke="#334155" stroke-width="1.4" />
+                <!-- Base -->
+                <rect x="20" y="128" width="50" height="12" rx="3" fill="#475569" />
+              </svg>
+              <div class="space-y-1 text-xs">
+                <h4 class="font-extrabold text-sky-900">Air Hole Open</h4>
+                <p><span class="font-semibold">Shape:</span> Regular</p>
+                <p><span class="font-semibold">Colour:</span> Blue</p>
+                <p><span class="font-semibold">Temperature:</span> Higher</p>
+                <p><span class="font-semibold">Brightness:</span> Non-luminous</p>
+                <p><span class="font-semibold">Noise level:</span> Noisy</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-ywc-green-50/70 border border-ywc-green-200 rounded-2xl p-4 text-xs space-y-1.5">
+            <h4 class="font-bold text-ywc-green-900">Key Parts to Label (Unit 1.6 C1)</h4>
+            <p class="text-slate-700 leading-relaxed">
+              <strong>(a) Chimney</strong> · <strong>(b) Collar</strong> (rotated to open/close air hole) · <strong>(c) Air hole</strong> · <strong>(d) Rubber tubing</strong> (connected to gas tap) · <strong>(e) Base</strong> (placed on a heat-proof mat). Always close the air hole before lighting!
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Fair Test & Variables -->
+        <div id="lab-panel-variables" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+            <div class="bg-ywc-green-50 border border-ywc-green-200 rounded-2xl p-4 space-y-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-ywc-green-700 text-white font-bold text-[10px] uppercase">Changed</span>
+              <h4 class="text-sm font-extrabold text-ywc-green-900">Independent Variable</h4>
+              <p class="text-slate-700 leading-relaxed">The <strong>only</strong> variable you deliberately change in a fair test (e.g., <em>brand of smartphone</em> or <em>brand of desiccant</em>).</p>
+            </div>
+            <div class="bg-ywc-red-50 border border-ywc-red-200 rounded-2xl p-4 space-y-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-ywc-red-700 text-white font-bold text-[10px] uppercase">Measured</span>
+              <h4 class="text-sm font-extrabold text-ywc-red-900">Dependent Variable</h4>
+              <p class="text-slate-700 leading-relaxed">The variable you observe or measure as the result (e.g., <em>level of screen damage</em> or <em>change in water volume</em>).</p>
+            </div>
+            <div class="bg-ywc-gold-50 border border-ywc-gold-200 rounded-2xl p-4 space-y-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-ywc-gold-600 text-white font-bold text-[10px] uppercase">Same</span>
+              <h4 class="text-sm font-extrabold text-ywc-gold-700">Controlled Variables</h4>
+              <p class="text-slate-700 leading-relaxed">Variables kept <strong>the same</strong> to keep the test fair (e.g., <em>height, angle/direction, initial water volume</em>).</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs">
+            <h4 class="font-bold text-slate-900 mb-3">Scientific Investigation Steps (Order!)</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div class="bg-white p-3 rounded-xl border border-ywc-green-200">
+                <div class="text-ywc-green-700 font-extrabold text-base mb-0.5">1</div>
+                <p class="font-bold text-slate-800">Observe</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-ywc-green-200">
+                <div class="text-ywc-green-700 font-extrabold text-base mb-0.5">2</div>
+                <p class="font-bold text-slate-800">Form a Hypothesis</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-ywc-green-200">
+                <div class="text-ywc-green-700 font-extrabold text-base mb-0.5">3</div>
+                <p class="font-bold text-slate-800">Design &amp; Do Experiments</p>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-ywc-green-200">
+                <div class="text-ywc-green-700 font-extrabold text-base mb-0.5">4</div>
+                <p class="font-bold text-slate-800">Draw a Conclusion</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Units & Safety -->
+        <div id="lab-panel-units" class="hidden space-y-4 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-ywc-green-50/60 border border-ywc-green-200 rounded-2xl p-4 space-y-2">
+              <h4 class="font-bold text-ywc-green-900 text-sm">Common Measurements &amp; Units</h4>
+              <ul class="space-y-1.5 text-slate-700">
+                <li><strong>Length / Distance:</strong> km, m, cm, mm</li>
+                <li><strong>Volume of liquid:</strong> cm³, mL, L (place cylinder on <em>flat</em> surface &amp; read bottom of <em>meniscus</em> at eye level)</li>
+                <li><strong>Mass:</strong> kg, g (use electronic balance + press <em>'re-zero' / tare</em> button)</li>
+                <li><strong>Temperature:</strong> °C (degrees Celsius) via thermometer or data-logger</li>
+                <li><strong>Time:</strong> h, min, s (repeat &amp; take average to <em>reduce errors in measurements</em>)</li>
+              </ul>
+            </div>
+            <div class="bg-ywc-red-50/60 border border-ywc-red-200 rounded-2xl p-4 space-y-2">
+              <h4 class="font-bold text-ywc-red-900 text-sm">Laboratory Safety &amp; Fire Triangle</h4>
+              <ul class="space-y-1.5 text-slate-700">
+                <li><strong>Fire Triangle:</strong> Fuel + Oxygen + High Temperature (water lowers temperature; fire blanket/CO₂ blocks oxygen)</li>
+                <li><strong>Chemical spill on skin:</strong> Wash affected area <em>under slow running water</em> and <em>tell your teacher immediately</em>.</li>
+                <li><strong>Broken glassware:</strong> Do not touch with bare hands; sweep into the designated <em>'broken glass' container</em>.</li>
+                <li><strong>Heating liquids:</strong> Always wear <em>safety goggles</em> and hold test tubes with a <em>test tube holder</em>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VIEW MODEL ANSWER KEY ==================== -->
+  <div id="view-key-modal" class="no-print fixed inset-0 bg-ywc-green-950/55 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col border border-ywc-green-100 overflow-hidden">
+      <div class="h-1.5 ywc-ribbon shrink-0"></div>
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="view-key-title" class="text-base font-bold text-ywc-green-900">Model Answer Key</h3>
+          <p class="text-xs text-slate-500">Reference used by the OCR grader.</p>
+        </div>
+        <button id="close-view-key-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto ywc-scroll flex-1">
+        <pre id="view-key-content" class="whitespace-pre-wrap text-xs text-slate-700 font-mono bg-ywc-cream rounded-xl p-4 border border-slate-200 leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM DELETE (REPLACES confirm()) ==================== -->
+  <div id="confirm-delete-modal" class="no-print fixed inset-0 bg-ywc-green-950/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-ywc-red-100 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-ywc-red-50 text-ywc-red-700 flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Delete Assignment?</h3>
+          <p id="confirm-delete-text" class="text-xs text-slate-500 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancel-delete-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button id="confirm-delete-btn" type="button" class="px-4 py-2 rounded-xl bg-ywc-red-700 hover:bg-ywc-red-800 text-white text-xs font-bold shadow-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC (ES MODULE: NO HTML COMMENTS INSIDE) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    refreshIcons();
+
+    /* ==================== YING WA COLLEGE HOUSES & APPARATUS DATA ==================== */
+    const YWC_HOUSE_META = {
+      'Hoh Fuk Tong': { code: 'H', mascot: 'Eagle' },
+      'Leung Faat': { code: 'L', mascot: 'Buffalo' },
+      'Milne': { code: 'M', mascot: 'Unicorn' },
+      'Morrison': { code: 'O', mascot: 'Dragon' },
+      'Noble': { code: 'N', mascot: 'Lion' }
+    };
+
+    const UNIT_1_APPARATUS = [
+      { letter: 'A', name: 'Measuring cylinder', use: 'Measure volume of liquid accurately' },
+      { letter: 'B', name: 'Filter funnel', use: 'Support filter paper to separate solids' },
+      { letter: 'C', name: 'Conical flask', use: 'Hold liquids during swirling/mixing' },
+      { letter: 'D', name: 'Dropper', use: 'Transfer a small amount of liquid' },
+      { letter: 'E', name: 'Glass rod', use: 'Stir liquids / solutions' },
+      { letter: 'F', name: 'Reagent bottle', use: 'Store liquid chemicals' },
+      { letter: 'G', name: 'Beaker', use: 'Hold, mix, or heat larger volumes' },
+      { letter: 'H', name: 'Wire gauze', use: 'Spread heat evenly over a tripod' },
+      { letter: 'I', name: 'Tripod', use: 'Support containers above a flame' },
+      { letter: 'J', name: 'Bunsen burner', use: 'Heat substances in the lab' },
+      { letter: 'K', name: 'Heat-proof mat', use: 'Protect the bench from heat damage' },
+      { letter: 'L', name: 'Test tube', use: 'Hold small amounts of substances' },
+      { letter: 'M', name: 'Test tube rack', use: 'Hold test tubes upright' },
+      { letter: 'N', name: 'Tongs', use: 'Hold hot objects safely' },
+      { letter: 'O', name: 'Test tube holder', use: 'Hold a test tube when heating' },
+      { letter: 'P', name: 'Watch glass', use: 'Cover containers or hold tiny solids' },
+      { letter: 'Q', name: 'Evaporating dish', use: 'Evaporate water from a solution' },
+      { letter: 'R', name: 'Gas jar', use: 'Collect and hold gases' },
+      { letter: 'S', name: 'Safety goggles', use: 'Protect eyes from splashes/sparks' },
+      { letter: 'T', name: 'First-aid box', use: 'Treat minor lab injuries' },
+      { letter: 'U', name: 'Fire extinguisher', use: 'Put out small fires in emergencies' }
+    ];
+
+    /* ==================== PRE-LOADED ARISTO SCIENCE UNIT 1 ANSWER KEY ==================== */
+    const ARISTO_UNIT_1_SECTIONS = {
+      "1.1": `Section 1.1:
+(p.2) A: 1. T, 2. F, 3. T, 4. F
+(p.2) B: 1.(a) observation, (b) experimentation, (c) scientists; 2. inventions; 3. discoveries
+(p.2) C: 1. C, 2. D, 3. A, 4. D, 5. B
+(p.4) D: 1.(a) Geology (1m), (b) Chemistry (1m), (c) Astronomy (1m), (d) Physics (1m), (e) Biology (1m), (f) Medicine (1m)
+2. (i) A (0.5m), (ii) D (0.5m), (iii) D (0.5m), (iv) A (0.5m), (v) A (0.5m), (vi) D (0.5m)`,
+      "1.2": `Section 1.2:
+(p.5) A: 1. F, 2. T, 3. F
+(p.5) B: 1.(a) Observe, (b) hypothesis, (c) experiments, (d) conclusion; 2. Classifying; 3. models
+(p.5) C: 1. B, 2. D, 3. A, 4. C, 5. C, 6. D, 7. C
+(p.8) D: 1.(a) Independent variable: brands of smartphones (1m), Dependent variable: level of damage of the screens (1m); (b) height (1m), angle/direction (1m)`,
+      "1.3": `Section 1.3:
+(p.9) A: 1. F, 2. T, 3. T, 4. T, 5. F
+(p.9) B: 1. C, 2. B, 3. B, 4. D, 5. A
+(p.10) C: 1.(a) Kate (1m), Amy (1m)
+(b)(i) under slow running water (1m), tell her teacher immediately (1m)
+(b)(ii) clean up the broken pieces of glass (1m), 'broken glass' container (1m)
+2. Correct order: (d), (b), (a), (c) (4m)
+3. lowers the temperature (1m), oxygen (1m)`,
+      "1.4": `Section 1.4:
+(p.12) A: 1. T, 2. F, 3. F
+(p.12) B: 1. A, 2. D, 3. D
+(p.13) C: 1.(a) A: measuring cylinder (1m), B: filter funnel (1m), C: conical flask (1m), D: dropper (1m), E: glass rod (1m), F: reagent bottle (1m), G: beaker (1m), H: wire gauze (1m), I: tripod (1m), J: Bunsen burner (1m), K: heat-proof mat (1m), L: test tube (1m), M: test tube rack (1m), N: tongs (1m), O: test tube holder (1m), P: watch glass (1m), Q: evaporating dish (1m), R: gas jar (1m), S: safety goggles (1m), T: first-aid box (1m), U: fire extinguisher (1m)
+(b) To transfer a small amount of liquid: D; To heat substances: J (1m); To hold hot objects: N (1m); To hold a test tube when heating: O (1m); To protect your eyes: S (1m)
+(c) Vertical section diagrams of measuring cylinder, dropper, beaker, test tube (1m each)`,
+      "1.5": `Section 1.5:
+(p.14) A: 1.(a) measuring cylinder, (b) meniscus; 2. balance; 3.(a) thermometer, (b) data-logger, (c) degrees Celsius
+(p.15) B: 1. C, 2. C, 3. B, 4. A, 5. B, 6. C, 7. C
+(p.17) C: 1.(a) Volume = 27 cm³ (correct meniscus 1m), (b) Temperature = 38 °C (correct liquid column 1m)
+2.(a) 16 cm³ - 7 cm³ = 9 cm³ (1m); (b)(i) accurate (1m), (ii) flat (1m), (iii) meniscus (1m)
+3.(a) Electronic balance (1m); (b)(i) empty beaker (1m), (ii) 're-zero'/tare button (1m), (iii) the soft drink from the bottle (1m)
+4.(a) Stopwatch (1m); (b) Average time for 10 swings = (25.5+25.0+24.5+23.0)/4 = 24.5 s (1m), Average time for 1 swing = 24.5/10 = 2.45 s (1m); (c) This can reduce the errors in measurements (1m)`,
+      "1.6": `Section 1.6:
+(p.19) A: 1. F, 2. T, 3. T, 4. F
+(p.19) B: 1. A, 2. B, 3. B, 4. C, 5. A
+(p.21) C: 1.(a) chimney (1m), (b) collar (1m), (c) air hole (1m), (d) rubber tubing (1m), (e) base (1m)
+2. Air hole is closed vs Air hole is open:
+- Flame diagram: air hole closed (1m), air hole open (1m)
+- Shape: irregular (1m) vs regular (1m)
+- Colour: yellow (1m) vs blue (1m)
+- Temperature: lower (1m) vs higher (1m)
+- Brightness: luminous (1m) vs non-luminous (1m)
+- Noise level: quiet (1m) vs noisy (1m)`,
+      "Integrated Exercise": `Integrated Exercise:
+(p.22) A: 1. F, 2. T, 3. F, 4. T, 5. F, 6. F, 7. F, 8. T
+(p.22) B: 1. B, 2. C, 3. C, 4. B, 5. A, 6. D, 7. A, 8. A, 9. C, 10. B
+(p.25) C: 1.(a) km (1m), (b) h (1m), (c) mL (1m), (d) °C (1m), (e) g (1m)
+2. Renewable resources: plants (1m), animals (1m), water (1m), air (1m); Non-renewable resources: metal ores (1m), fossil fuels (1m)
+3. Correct order: ii, iii, iv, i (2m); (i) Draw a conclusion (1m), (ii) Observe (1m), (iii) Form a hypothesis (1m), (iv) Design and do experiments (1m)
+4.(a) Apparatus setup drawing & labelling: thermometer, clamp, stand, beaker, wire gauze, tripod, Bunsen burner, heat-proof mat (0.5m each for correct drawing, 0.5m each for correct labelling)
+5.(a) amounts of water (1m), masses of the desiccant (1m)
+5.(b) Independent variable: brand of the desiccant (1m); Dependent variable: the change in the volume of water in the beaker (1m); Control variables: amount of water at the beginning of the experiment (1m), amount of desiccant (1m)
+5.(c) Brand Q (1m)`,
+      "Spelling Corner": `Spelling Corner:
+(p.30) 1. APPARATUS, 2. INVENTION, 3. EQUIPMENT`
+    };
+
+    const ARISTO_UNIT_1_FULL_TEXT = Object.values(ARISTO_UNIT_1_SECTIONS).join('\n\n');
+
+    /* ==================== STATE & STORAGE CONFIGURATION ==================== */
+    const STORAGE_KEYS = {
+      session: 'wg_ywc_session_v1',
+      users: 'wg_local_users_v1',
+      assignments: 'wg_local_assignments_v1',
+      submissions: 'wg_local_submissions_v1',
+      pdfCachePrefix: 'wg_pdf_cache_'
+    };
+
+    const MAX_PDF_BYTES = 4 * 1024 * 1024;
+    const MAX_FIRESTORE_BASE64_CHARS = 700000;
+
+    let useCloud = false;
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    let appId = 'ywc-junior-science-grader';
+    let unsubAssignments = null;
+    let unsubSubmissions = null;
+
+    let currentUser = null;
+    let assignments = [];
+    let submissions = [];
+
+    // Auth UI state
+    let authMode = 'login';
+    let selectedRole = 'student';
+
+    // Dashboard filter state
+    let teacherFormFilter = 'all';
+    let studentFormFilter = 'all';
+
+    // Modal temporary state
+    let modelAnswerMode = 'pdf';
+    let selectedModelPdfFile = null;
+    let activeUploadAssignment = null;
+    let activeCorrectionSubmission = null;
+    let selectedStudentPdfFile = null;
+    let activeReportSubmission = null;
+    let activeReportAttemptIdx = 0;
+    let activeQuestionFilter = 'all';
+    let pendingDeleteAssignmentId = null;
+
+    /* ==================== UTILITY FUNCTIONS ==================== */
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return '—';
+      }
+    }
+
+    function formatStudentClassLabel(studentClass, classNo) {
+      if (!studentClass && !classNo) return '—';
+      const cls = studentClass ? escapeHtml(studentClass) : '';
+      const num = classNo ? `(#${escapeHtml(classNo)})` : '';
+      return `${cls}${cls && num ? ' ' : ''}${num}`;
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    async function hashPassword(password) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const data = new TextEncoder().encode(`wg_salt_${password}`);
+          const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch {
+        // Fallback below if Web Crypto is unavailable
+      }
+      return `fb_${btoa(unescape(encodeURIComponent(password)))}`;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const commaIdx = res.indexOf(',');
+          resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+        };
+        reader.onerror = () => reject(new Error('Failed to read PDF file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'bg-ywc-green-700 text-white border-ywc-green-800',
+        error: 'bg-ywc-red-700 text-white border-ywc-red-800',
+        info: 'bg-ywc-green-900 text-white border-ywc-gold-500/50'
+      };
+      const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info';
+      toast.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold transition-all duration-300 ${palette[type] || palette.info}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 mt-0.5 text-ywc-gold-300"></i><span class="leading-relaxed">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      refreshIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function validatePdfFile(file) {
+      if (!file) return false;
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        showToast('Please select a valid PDF file (.pdf).', 'error');
+        return false;
+      }
+      if (file.size > MAX_PDF_BYTES) {
+        showToast('PDF exceeds the 4 MB limit. Please compress it and try again.', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    function readLocalArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalArray(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch (err) {
+        console.warn('LocalStorage write failed:', err);
+        showToast('Browser storage is full. Please remove old large PDFs.', 'error');
+      }
+    }
+
+    /* ==================== DATA LAYER (FIRESTORE + LOCAL FALLBACK) ==================== */
+    function publicCol(name) {
+      return collection(db, 'artifacts', appId, 'public', 'data', name);
+    }
+
+    function publicDoc(name, id) {
+      return doc(db, 'artifacts', appId, 'public', 'data', name, id);
+    }
+
+    function createPreloadedUnit1Object() {
+      return {
+        preloadedId: 'aristo-unit-1',
+        formLevel: 'S.1',
+        title: 'Unit 1: Introducing Science (Complete Workbook)',
+        subject: 'Aristo Science 1A',
+        dueDate: '',
+        description: 'Ying Wa College S.1 Integrated Science — Unit 1 (Sections 1.1–1.6, Integrated Exercise & Spelling Corner). Upload your completed PDF for OCR marking and mandatory corrections.',
+        modelAnswerType: 'text',
+        modelAnswerPdfBase64: '',
+        modelAnswerFileName: 'scicent_Answers_U1.pdf',
+        modelAnswerText: ARISTO_UNIT_1_FULL_TEXT,
+        sections: ARISTO_UNIT_1_SECTIONS,
+        createdByEmail: 'science@yingwa.edu.hk',
+        createdByName: 'YWC IS Panel',
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    async function ensurePreloadedUnit1() {
+      const unit1 = createPreloadedUnit1Object();
+      if (useCloud) {
+        try {
+          const snap = await getDocs(publicCol('assignments'));
+          const exists = snap.docs.some(d => d.data().preloadedId === 'aristo-unit-1');
+          if (!exists) {
+            await addDoc(publicCol('assignments'), unit1);
+          }
+        } catch (err) {
+          console.warn('Could not seed preloaded Unit 1 in cloud:', err);
+        }
+      } else {
+        const localAssigns = readLocalArray(STORAGE_KEYS.assignments);
+        if (!localAssigns.some(a => a.preloadedId === 'aristo-unit-1')) {
+          localAssigns.unshift({ id: 'assign_aristo_u1', ...unit1 });
+          writeLocalArray(STORAGE_KEYS.assignments, localAssigns);
+        }
+      }
+    }
+
+    async function listUsers() {
+      if (useCloud) {
+        const snap = await getDocs(publicCol('users'));
+        return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      }
+      return readLocalArray(STORAGE_KEYS.users);
+    }
+
+    async function saveNewUser(userObj) {
+      if (useCloud) {
+        const ref = await addDoc(publicCol('users'), userObj);
+        return { id: ref.id, ...userObj };
+      }
+      const users = readLocalArray(STORAGE_KEYS.users);
+      const saved = { id: generateId('usr'), ...userObj };
+      users.push(saved);
+      writeLocalArray(STORAGE_KEYS.users, users);
+      return saved;
+    }
+
+    async function createAssignmentRecord(data) {
+      let pdfCacheKey = '';
+      const payload = { ...data };
+      if (payload.modelAnswerType === 'pdf' && payload.modelAnswerPdfBase64) {
+        if (useCloud && payload.modelAnswerPdfBase64.length > MAX_FIRESTORE_BASE64_CHARS) {
+          pdfCacheKey = generateId(STORAGE_KEYS.pdfCachePrefix);
+          try {
+            localStorage.setItem(pdfCacheKey, payload.modelAnswerPdfBase64);
+            payload.modelAnswerPdfBase64 = '';
+            payload.pdfCacheKey = pdfCacheKey;
+            showToast('PDF stored in local cache because it exceeds cloud size limit.', 'info');
+          } catch {
+            throw new Error('Model Answer PDF is too large to store. Please compress it or paste the text key.');
+          }
+        }
+      }
+      if (useCloud) {
+        const ref = await addDoc(publicCol('assignments'), payload);
+        return { id: ref.id, ...payload };
+      }
+      const arr = readLocalArray(STORAGE_KEYS.assignments);
+      const saved = { id: generateId('assign'), ...payload };
+      arr.unshift(saved);
+      writeLocalArray(STORAGE_KEYS.assignments, arr);
+      assignments = arr;
+      renderActiveDashboard();
+      return saved;
+    }
+
+    async function deleteAssignmentRecord(id) {
+      if (useCloud) {
+        await deleteDoc(publicDoc('assignments', id));
+        return;
+      }
+      const arr = readLocalArray(STORAGE_KEYS.assignments).filter(a => a.id !== id);
+      writeLocalArray(STORAGE_KEYS.assignments, arr);
+      assignments = arr;
+      renderActiveDashboard();
+    }
+
+    async function createSubmissionRecord(data) {
+      if (useCloud) {
+        const ref = await addDoc(publicCol('submissions'), data);
+        return { id: ref.id, ...data };
+      }
+      const arr = readLocalArray(STORAGE_KEYS.submissions);
+      const saved = { id: generateId('sub'), ...data };
+      arr.unshift(saved);
+      writeLocalArray(STORAGE_KEYS.submissions, arr);
+      submissions = arr;
+      renderActiveDashboard();
+      return saved;
+    }
+
+    async function updateSubmissionRecord(id, patch) {
+      if (useCloud) {
+        await updateDoc(publicDoc('submissions', id), patch);
+        return;
+      }
+      const arr = readLocalArray(STORAGE_KEYS.submissions).map(s => (s.id === id ? { ...s, ...patch } : s));
+      writeLocalArray(STORAGE_KEYS.submissions, arr);
+      submissions = arr;
+      renderActiveDashboard();
+    }
+
+    function startDataSubscriptions() {
+      stopDataSubscriptions();
+      if (useCloud) {
+        unsubAssignments = onSnapshot(publicCol('assignments'), (snap) => {
+          assignments = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          renderActiveDashboard();
+        }, (err) => {
+          console.error('Assignments listener error:', err);
+        });
+
+        unsubSubmissions = onSnapshot(publicCol('submissions'), (snap) => {
+          submissions = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => new Date(b.updatedAt || b.submittedAt || 0) - new Date(a.updatedAt || a.submittedAt || 0));
+          renderActiveDashboard();
+        }, (err) => {
+          console.error('Submissions listener error:', err);
+        });
+      } else {
+        assignments = readLocalArray(STORAGE_KEYS.assignments)
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        submissions = readLocalArray(STORAGE_KEYS.submissions)
+          .sort((a, b) => new Date(b.updatedAt || b.submittedAt || 0) - new Date(a.updatedAt || a.submittedAt || 0));
+        renderActiveDashboard();
+      }
+    }
+
+    function stopDataSubscriptions() {
+      if (typeof unsubAssignments === 'function') {
+        unsubAssignments();
+        unsubAssignments = null;
+      }
+      if (typeof unsubSubmissions === 'function') {
+        unsubSubmissions();
+        unsubSubmissions = null;
+      }
+    }
+
+    /* ==================== INITIALIZATION ==================== */
+    async function initApp() {
+      try {
+        if (typeof __app_id !== 'undefined' && __app_id) {
+          appId = String(__app_id);
+        }
+
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const parsedConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+
+          if (parsedConfig && parsedConfig.apiKey) {
+            const app = initializeApp(parsedConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              const cred = await signInWithCustomToken(auth, __initial_auth_token);
+              firebaseUser = cred.user;
+            } else {
+              const cred = await signInAnonymously(auth);
+              firebaseUser = cred.user;
+            }
+            useCloud = true;
+          }
+        }
+      } catch (err) {
+        console.warn('Cloud initialization unavailable; using local browser storage:', err);
+        useCloud = false;
+      }
+
+      document.getElementById('header-storage-badge').textContent = useCloud
+        ? 'Cloud Sync Connected'
+        : 'Local Browser Mode';
+
+      await ensurePreloadedUnit1();
+
+      // Restore previous session (supports legacy session key if present)
+      try {
+        const savedSession = localStorage.getItem(STORAGE_KEYS.session) || localStorage.getItem('wg_session_v1');
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.email && parsed.role) {
+            currentUser = parsed;
+          }
+        }
+      } catch {
+        currentUser = null;
+      }
+
+      renderApparatusReference('');
+      document.getElementById('boot-loader').classList.add('hidden');
+
+      if (currentUser) {
+        enterDashboard();
+      } else {
+        showAuthView();
+      }
+    }
+
+    /* ==================== VIEW NAVIGATION & AUTH ==================== */
+    function showAuthView() {
+      stopDataSubscriptions();
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('teacher-view').classList.add('hidden');
+      document.getElementById('student-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('auth-error').classList.add('hidden');
+      refreshIcons();
+    }
+
+    function enterDashboard() {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-header').classList.remove('hidden');
+
+      const displayMeta = currentUser.role === 'student' && currentUser.studentClass
+        ? `${currentUser.name || currentUser.email} (${currentUser.studentClass}${currentUser.classNo ? ' #' + currentUser.classNo : ''})`
+        : (currentUser.name || currentUser.email);
+
+      document.getElementById('header-user-name').textContent = displayMeta;
+      document.getElementById('header-user-email').textContent = currentUser.email;
+
+      const roleBadge = document.getElementById('header-role-badge');
+      if (currentUser.role === 'teacher') {
+        roleBadge.textContent = 'Teacher';
+        roleBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-ywc-red-100 text-ywc-red-800 border border-ywc-red-200 shrink-0';
+        document.getElementById('student-view').classList.add('hidden');
+        document.getElementById('teacher-view').classList.remove('hidden');
+      } else {
+        roleBadge.textContent = currentUser.studentClass ? currentUser.studentClass : 'Student';
+        roleBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-ywc-green-100 text-ywc-green-800 border border-ywc-green-200 shrink-0';
+        document.getElementById('teacher-view').classList.add('hidden');
+        document.getElementById('student-view').classList.remove('hidden');
+
+        document.getElementById('s-welcome-name').textContent = `Welcome, ${currentUser.name || 'Student'}`;
+        const classPill = document.getElementById('s-class-pill');
+        if (currentUser.studentClass) {
+          classPill.textContent = `${currentUser.studentClass}${currentUser.classNo ? ' • No. ' + currentUser.classNo : ''}`;
+          classPill.classList.remove('hidden');
+        } else {
+          classPill.classList.add('hidden');
+        }
+        const housePill = document.getElementById('s-house-pill');
+        if (currentUser.house) {
+          const meta = YWC_HOUSE_META[currentUser.house];
+          housePill.textContent = meta ? `${currentUser.house} (${meta.mascot})` : currentUser.house;
+          housePill.classList.remove('hidden');
+        } else {
+          housePill.classList.add('hidden');
+        }
+      }
+
+      startDataSubscriptions();
+      refreshIcons();
+    }
+
+    function renderActiveDashboard() {
+      if (!currentUser) return;
+      if (currentUser.role === 'teacher') {
+        renderTeacherDashboard();
+      } else {
+        renderStudentDashboard();
+      }
+      refreshIcons();
+    }
+
+    function updateStudentMetaVisibility() {
+      const wrap = document.getElementById('auth-student-meta-wrap');
+      if (authMode === 'register' && selectedRole === 'student') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginBtn = document.getElementById('auth-tab-login');
+      const regBtn = document.getElementById('auth-tab-register');
+      const nameWrap = document.getElementById('auth-name-wrap');
+      const roleWrap = document.getElementById('auth-role-wrap');
+      const nameInput = document.getElementById('auth-name');
+      const submitText = document.getElementById('auth-submit-text');
+      document.getElementById('auth-error').classList.add('hidden');
+
+      if (mode === 'register') {
+        regBtn.className = 'py-2 rounded-lg bg-white text-ywc-green-900 shadow-sm transition-all';
+        loginBtn.className = 'py-2 rounded-lg text-slate-500 hover:text-ywc-green-800 transition-all';
+        nameWrap.classList.remove('hidden');
+        roleWrap.classList.remove('hidden');
+        nameInput.required = true;
+        submitText.textContent = 'Create Account';
+      } else {
+        loginBtn.className = 'py-2 rounded-lg bg-white text-ywc-green-900 shadow-sm transition-all';
+        regBtn.className = 'py-2 rounded-lg text-slate-500 hover:text-ywc-green-800 transition-all';
+        nameWrap.classList.add('hidden');
+        roleWrap.classList.add('hidden');
+        nameInput.required = false;
+        submitText.textContent = 'Sign In';
+      }
+      updateStudentMetaVisibility();
+    }
+
+    document.getElementById('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('auth-tab-register').addEventListener('click', () => setAuthMode('register'));
+
+    function setRoleSelection(role) {
+      selectedRole = role;
+      const stuBtn = document.getElementById('auth-role-student');
+      const teaBtn = document.getElementById('auth-role-teacher');
+      if (role === 'student') {
+        stuBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-ywc-green-700 bg-ywc-green-50 text-ywc-green-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+        teaBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:border-slate-300 transition-all';
+      } else {
+        teaBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-ywc-red-700 bg-ywc-red-50 text-ywc-red-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+        stuBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:border-slate-300 transition-all';
+      }
+      updateStudentMetaVisibility();
+    }
+
+    document.getElementById('auth-role-student').addEventListener('click', () => setRoleSelection('student'));
+    document.getElementById('auth-role-teacher').addEventListener('click', () => setRoleSelection('teacher'));
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const errBox = document.getElementById('auth-error');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      errBox.classList.add('hidden');
+      submitBtn.disabled = true;
+
+      try {
+        const users = await listUsers();
+        const pwHash = await hashPassword(password);
+
+        if (authMode === 'register') {
+          if (!name) throw new Error('Please enter your full name.');
+          if (users.some(u => (u.email || '').toLowerCase() === email)) {
+            throw new Error('An account with this email already exists. Please sign in instead.');
+          }
+
+          let studentClass = '';
+          let classNo = '';
+          let house = '';
+          if (selectedRole === 'student') {
+            const formNum = document.getElementById('auth-form-level').value;
+            const clsLetter = document.getElementById('auth-class-letter').value;
+            studentClass = `${formNum}${clsLetter}`;
+            classNo = document.getElementById('auth-class-no').value.trim();
+            house = document.getElementById('auth-house').value;
+          }
+
+          const created = await saveNewUser({
+            email,
+            name,
+            role: selectedRole,
+            studentClass,
+            classNo,
+            house,
+            passwordHash: pwHash,
+            createdAt: new Date().toISOString()
+          });
+          currentUser = {
+            id: created.id,
+            email: created.email,
+            name: created.name,
+            role: created.role,
+            studentClass: created.studentClass || '',
+            classNo: created.classNo || '',
+            house: created.house || ''
+          };
+          localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentUser));
+          showToast(`Welcome to Ying Wa Junior Science, ${currentUser.name}!`, 'success');
+          enterDashboard();
+        } else {
+          const found = users.find(u => (u.email || '').toLowerCase() === email);
+          if (!found) {
+            throw new Error('No account found for this email. Switch to Create Account to register.');
+          }
+          if (found.passwordHash !== pwHash) {
+            throw new Error('Incorrect password. Please try again.');
+          }
+          currentUser = {
+            id: found.id,
+            email: found.email,
+            name: found.name,
+            role: found.role,
+            studentClass: found.studentClass || '',
+            classNo: found.classNo || '',
+            house: found.house || ''
+          };
+          localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentUser));
+          showToast(`Signed in as ${currentUser.name}.`, 'success');
+          enterDashboard();
+        }
+      } catch (err) {
+        errBox.textContent = err.message || 'Authentication failed.';
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.session);
+      localStorage.removeItem('wg_session_v1');
+      document.getElementById('auth-password').value = '';
+      showAuthView();
+      showToast('Signed out successfully.', 'info');
+    });
+
+    /* ==================== SHARED BADGES ==================== */
+    function getSubmissionStatusBadge(status) {
+      if (status === 'corrections_required') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-ywc-red-50 text-ywc-red-800 border border-ywc-red-200 whitespace-nowrap"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Corrections Required</span>`;
+      }
+      if (status === 'corrections_completed') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200 whitespace-nowrap"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Completed</span>`;
+      }
+      if (status === 'perfect') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-ywc-gold-50 text-ywc-gold-700 border border-ywc-gold-300 whitespace-nowrap"><i data-lucide="award" class="w-3.5 h-3.5"></i> Perfect Score</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">Graded</span>`;
+    }
+
+    function getFormBadge(formLevel) {
+      const f = formLevel || 'S.1';
+      if (f === 'S.2') {
+        return `<span class="px-2 py-0.5 rounded-md bg-ywc-gold-50 text-ywc-gold-700 border border-ywc-gold-300 text-[11px] font-bold">S.2</span>`;
+      }
+      if (f === 'S.3') {
+        return `<span class="px-2 py-0.5 rounded-md bg-ywc-red-50 text-ywc-red-800 border border-ywc-red-200 text-[11px] font-bold">S.3</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200 text-[11px] font-bold">S.1</span>`;
+    }
+
+    function getHouseBadge(house) {
+      if (!house) return `<span class="text-xs text-slate-400">—</span>`;
+      const meta = YWC_HOUSE_META[house];
+      const code = meta ? meta.code : house.charAt(0);
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200 whitespace-nowrap"><span class="w-4 h-4 rounded-full bg-ywc-green-800 text-ywc-gold-200 text-[9px] font-extrabold inline-flex items-center justify-center">${escapeHtml(code)}</span>${escapeHtml(house)}</span>`;
+    }
+
+    /* ==================== TEACHER DASHBOARD LOGIC ==================== */
+    const tTabSubs = document.getElementById('t-tab-submissions');
+    const tTabAssigns = document.getElementById('t-tab-assignments');
+    const tPanelSubs = document.getElementById('t-panel-submissions');
+    const tPanelAssigns = document.getElementById('t-panel-assignments');
+
+    tTabSubs.addEventListener('click', () => {
+      tTabSubs.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-ywc-green-700 text-ywc-green-800 transition-colors';
+      tTabAssigns.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800 transition-colors';
+      tPanelSubs.classList.remove('hidden');
+      tPanelAssigns.classList.add('hidden');
+    });
+
+    tTabAssigns.addEventListener('click', () => {
+      tTabAssigns.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-ywc-green-700 text-ywc-green-800 transition-colors';
+      tTabSubs.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800 transition-colors';
+      tPanelAssigns.classList.remove('hidden');
+      tPanelSubs.classList.add('hidden');
+    });
+
+    ['t-filter-class', 't-filter-house', 't-filter-assignment', 't-filter-status', 't-sort-by'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderTeacherSubmissionsTable);
+    });
+
+    document.querySelectorAll('.t-form-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        teacherFormFilter = pill.dataset.tFormFilter;
+        document.querySelectorAll('.t-form-pill').forEach(b => {
+          b.className = b === pill
+            ? 't-form-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-ywc-green-700 text-white transition-all'
+            : 't-form-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all';
+        });
+        renderTeacherAssignmentsGrid();
+      });
+    });
+
+    function getFilteredSortedTeacherSubmissions() {
+      const classFilter = document.getElementById('t-filter-class').value;
+      const houseFilter = document.getElementById('t-filter-house').value;
+      const assignFilter = document.getElementById('t-filter-assignment').value;
+      const statusFilter = document.getElementById('t-filter-status').value;
+      const sortBy = document.getElementById('t-sort-by').value;
+
+      let filtered = [...submissions];
+      if (classFilter !== 'all') filtered = filtered.filter(s => (s.studentClass || 'Unassigned') === classFilter);
+      if (houseFilter !== 'all') filtered = filtered.filter(s => s.house === houseFilter);
+      if (assignFilter !== 'all') filtered = filtered.filter(s => s.assignmentId === assignFilter);
+      if (statusFilter === 'corrections_required') {
+        filtered = filtered.filter(s => s.status === 'corrections_required');
+      } else if (statusFilter === 'completed') {
+        filtered = filtered.filter(s => s.status === 'corrections_completed' || s.status === 'perfect');
+      }
+
+      if (sortBy === 'class') {
+        filtered.sort((a, b) => {
+          const ca = (a.studentClass || 'ZZZ').localeCompare(b.studentClass || 'ZZZ');
+          if (ca !== 0) return ca;
+          return (Number(a.classNo) || 999) - (Number(b.classNo) || 999);
+        });
+      } else if (sortBy === 'score_asc') {
+        filtered.sort((a, b) => (Number(a.percentage) || 0) - (Number(b.percentage) || 0));
+      } else if (sortBy === 'score_desc') {
+        filtered.sort((a, b) => (Number(b.percentage) || 0) - (Number(a.percentage) || 0));
+      } else {
+        filtered.sort((a, b) => new Date(b.updatedAt || b.submittedAt || 0) - new Date(a.updatedAt || a.submittedAt || 0));
+      }
+      return filtered;
+    }
+
+    function renderTeacherDashboard() {
+      document.getElementById('t-stat-assignments').textContent = assignments.length;
+      document.getElementById('t-stat-submissions').textContent = submissions.length;
+      document.getElementById('t-stat-reviewed').textContent = submissions.filter(s => s.status === 'corrections_required').length;
+
+      if (submissions.length > 0) {
+        const avg = Math.round(submissions.reduce((acc, s) => acc + (Number(s.percentage) || 0), 0) / submissions.length);
+        document.getElementById('t-stat-average').textContent = `${avg}%`;
+      } else {
+        document.getElementById('t-stat-average').textContent = '—';
+      }
+
+      // Dynamic assignment dropdown
+      const filterSelect = document.getElementById('t-filter-assignment');
+      const currentAssignFilter = filterSelect.value;
+      filterSelect.innerHTML = `<option value="all">All Assignments</option>` +
+        assignments.map(a => `<option value="${escapeHtml(a.id)}">[${escapeHtml(a.formLevel || 'S.1')}] ${escapeHtml(a.title)}</option>`).join('');
+      if ([...filterSelect.options].some(o => o.value === currentAssignFilter)) {
+        filterSelect.value = currentAssignFilter;
+      }
+
+      // Dynamic class dropdown
+      const classSet = new Set(['1A', '1B', '1C', '1D', '1E', '2A', '2B', '2C', '2D', '2E', '3A', '3B', '3C', '3D', '3E']);
+      submissions.forEach(s => { if (s.studentClass) classSet.add(s.studentClass); });
+      const classSelect = document.getElementById('t-filter-class');
+      const prevClass = classSelect.value;
+      classSelect.innerHTML = `<option value="all">All Classes</option>` +
+        [...classSet].sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
+        `<option value="Unassigned">Unassigned</option>`;
+      if ([...classSelect.options].some(o => o.value === prevClass)) {
+        classSelect.value = prevClass;
+      }
+
+      // Class Performance Snapshot Strip
+      const classSummaryWrap = document.getElementById('t-class-summary-wrap');
+      const classSummaryGrid = document.getElementById('t-class-summary-grid');
+      if (submissions.length > 0) {
+        const groups = {};
+        submissions.forEach(s => {
+          const key = s.studentClass || 'Unassigned';
+          if (!groups[key]) groups[key] = { totalPct: 0, count: 0, pending: 0 };
+          groups[key].totalPct += Number(s.percentage) || 0;
+          groups[key].count += 1;
+          if (s.status === 'corrections_required') groups[key].pending += 1;
+        });
+        classSummaryWrap.classList.remove('hidden');
+        classSummaryGrid.innerHTML = Object.keys(groups).sort().map(cls => {
+          const g = groups[cls];
+          const avg = Math.round(g.totalPct / g.count);
+          const pendingHtml = g.pending > 0
+            ? `<span class="text-ywc-red-700 font-bold">· ${g.pending} fix</span>`
+            : `<span class="text-ywc-green-700 font-bold">· all clear</span>`;
+          return `
+            <button type="button" data-quick-class="${escapeHtml(cls)}" class="quick-class-chip inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-ywc-green-50/70 hover:bg-ywc-green-100 border border-ywc-green-200 text-xs transition-colors">
+              <span class="font-extrabold text-ywc-green-900">${escapeHtml(cls)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-white border border-ywc-green-200 font-bold text-ywc-green-800">${avg}%</span>
+              <span class="text-slate-500">(${g.count})</span>
+              ${pendingHtml}
+            </button>`;
+        }).join('');
+        classSummaryGrid.querySelectorAll('.quick-class-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            document.getElementById('t-filter-class').value = chip.dataset.quickClass;
+            renderTeacherSubmissionsTable();
+          });
+        });
+      } else {
+        classSummaryWrap.classList.add('hidden');
+      }
+
+      renderTeacherSubmissionsTable();
+      renderTeacherAssignmentsGrid();
+    }
+
+    function renderTeacherSubmissionsTable() {
+      const tbody = document.getElementById('t-submissions-tbody');
+      const filtered = getFilteredSortedTeacherSubmissions();
+      document.getElementById('t-filtered-count').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-400">
+              <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+              <p class="text-sm font-medium">No matching student submissions.</p>
+            </td>
+          </tr>`;
+        refreshIcons();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(sub => {
+        const attempts = sub.attempts || [{ score: sub.score, totalMarks: sub.totalQuestions, percentage: sub.percentage }];
+        const origPct = attempts[0]?.percentage ?? sub.percentage ?? 0;
+        const latestPct = sub.percentage ?? 0;
+        const scoreColor = latestPct >= 80
+          ? 'bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200'
+          : latestPct >= 50
+            ? 'bg-ywc-gold-50 text-ywc-gold-700 border border-ywc-gold-300'
+            : 'bg-ywc-red-50 text-ywc-red-800 border border-ywc-red-200';
+        const scoreDisplay = attempts.length > 1
+          ? `${origPct}% → <strong>${latestPct}%</strong>`
+          : `${sub.score}/${sub.totalQuestions} (${latestPct}%)`;
+        const clsTag = sub.studentClass || sub.classNo
+          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-ywc-green-50 text-ywc-green-800 text-[10px] font-bold mr-1">${formatStudentClassLabel(sub.studentClass, sub.classNo)}</span>`
+          : '';
+
+        return `
+          <tr class="hover:bg-ywc-green-50/30 transition-colors">
+            <td class="py-3.5 px-5">
+              <div class="font-semibold text-slate-900 flex items-center flex-wrap gap-1">${clsTag}<span>${escapeHtml(sub.studentName || 'Student')}</span></div>
+              <div class="text-xs text-slate-500">${escapeHtml(sub.studentEmail)}</div>
+            </td>
+            <td class="py-3.5 px-5">${getHouseBadge(sub.house)}</td>
+            <td class="py-3.5 px-5">
+              <div class="font-medium text-slate-800">${escapeHtml(sub.assignmentTitle)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(sub.selectedSection && sub.selectedSection !== 'ALL' ? 'Section ' + sub.selectedSection : (sub.assignmentSubject || ''))}</div>
+            </td>
+            <td class="py-3.5 px-5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${scoreColor}">${scoreDisplay}</span>
+            </td>
+            <td class="py-3.5 px-5 text-slate-600 text-xs font-semibold whitespace-nowrap">${attempts.length} attempt${attempts.length === 1 ? '' : 's'}</td>
+            <td class="py-3.5 px-5">${getSubmissionStatusBadge(sub.status)}</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <button type="button" data-inspect-id="${escapeHtml(sub.id)}" class="inspect-report-btn px-3 py-1.5 rounded-lg bg-ywc-green-50 hover:bg-ywc-green-100 text-ywc-green-800 border border-ywc-green-200 text-xs font-semibold transition-colors">
+                Inspect &amp; Comment
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('.inspect-report-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sub = submissions.find(s => s.id === btn.dataset.inspectId);
+          if (sub) openReportModal(sub);
+        });
+      });
+      refreshIcons();
+    }
+
+    function renderTeacherAssignmentsGrid() {
+      const grid = document.getElementById('t-assignments-grid');
+      const list = teacherFormFilter === 'all'
+        ? assignments
+        : assignments.filter(a => (a.formLevel || 'S.1') === teacherFormFilter);
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-ywc-green-200 p-12 text-center">
+            <i data-lucide="file-plus" class="w-10 h-10 text-ywc-green-300 mx-auto mb-3"></i>
+            <h3 class="text-base font-bold text-slate-800">No assignments found for this form</h3>
+            <p class="text-sm text-slate-500 mt-1">Click "New Model Answer" to publish an assignment.</p>
+          </div>`;
+        refreshIcons();
+        return;
+      }
+
+      grid.innerHTML = list.map(a => {
+        const subCount = submissions.filter(s => s.assignmentId === a.id).length;
+        const typeBadge = a.modelAnswerType === 'pdf'
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-ywc-red-50 text-ywc-red-700 text-[11px] font-semibold"><i data-lucide="file-text" class="w-3 h-3"></i> PDF Key</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-ywc-green-50 text-ywc-green-800 text-[11px] font-semibold"><i data-lucide="align-left" class="w-3 h-3"></i> Text Key</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-ywc-green-100 p-5 shadow-sm flex flex-col justify-between border-t-4 border-t-ywc-green-700">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  ${getFormBadge(a.formLevel)}
+                  <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${escapeHtml(a.subject)}</span>
+                </div>
+                ${typeBadge}
+              </div>
+              <h3 class="text-base font-bold text-ywc-green-900 mb-1.5">${escapeHtml(a.title)}</h3>
+              <p class="text-xs text-slate-500 mb-4 line-clamp-3">${escapeHtml(a.description || 'No additional instructions.')}</p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>${subCount} submission${subCount === 1 ? '' : 's'}</span>
+                <span>${a.dueDate ? 'Due ' + escapeHtml(a.dueDate) : formatDate(a.createdAt)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-view-key-id="${escapeHtml(a.id)}" class="view-key-btn flex-1 py-2 px-3 rounded-xl bg-ywc-green-50 hover:bg-ywc-green-100 text-ywc-green-800 text-xs font-semibold transition-colors">
+                  View Answer Key
+                </button>
+                <button type="button" data-delete-assign-id="${escapeHtml(a.id)}" class="delete-assign-btn p-2 rounded-xl bg-ywc-red-50 hover:bg-ywc-red-100 text-ywc-red-700 transition-colors" title="Delete Assignment">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.view-key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const assign = assignments.find(a => a.id === btn.dataset.viewKeyId);
+          if (assign) openViewKeyModal(assign);
+        });
+      });
+
+      grid.querySelectorAll('.delete-assign-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const assign = assignments.find(a => a.id === btn.dataset.deleteAssignId);
+          if (!assign) return;
+          pendingDeleteAssignmentId = assign.id;
+          document.getElementById('confirm-delete-text').textContent =
+            `Are you sure you want to remove "${assign.title}"? Existing submission reports remain saved.`;
+          const delModal = document.getElementById('confirm-delete-modal');
+          delModal.classList.remove('hidden');
+          delModal.classList.add('flex');
+          refreshIcons();
+        });
+      });
+
+      refreshIcons();
+    }
+
+    // Export Teacher Gradebook CSV (Excel / eClass friendly)
+    document.getElementById('t-export-csv-btn').addEventListener('click', () => {
+      const rowsData = getFilteredSortedTeacherSubmissions();
+      if (rowsData.length === 0) {
+        showToast('No submissions to export with the current filters.', 'info');
+        return;
+      }
+      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const headers = [
+        'Class', 'Class No.', 'Student Name', 'Email', 'House',
+        'Assignment', 'Section', 'Original %', 'Latest Marks', 'Total Marks', 'Latest %',
+        'Attempts', 'Status', 'Submitted Date', 'Teacher Comment'
+      ];
+      const csvLines = [headers.map(csvCell).join(',')];
+      rowsData.forEach(s => {
+        const attempts = s.attempts || [{ percentage: s.percentage }];
+        const origPct = attempts[0]?.percentage ?? s.percentage ?? 0;
+        csvLines.push([
+          s.studentClass || '',
+          s.classNo || '',
+          s.studentName || '',
+          s.studentEmail || '',
+          s.house || '',
+          s.assignmentTitle || '',
+          s.selectedSection || 'ALL',
+          origPct,
+          s.score ?? 0,
+          s.totalQuestions ?? 0,
+          s.percentage ?? 0,
+          attempts.length,
+          s.status || '',
+          formatDate(s.submittedAt),
+          s.teacherComment || ''
+        ].map(csvCell).join(','));
+      });
+
+      try {
+        const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `YWC_JuniorScience_Gradebook_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${rowsData.length} gradebook record${rowsData.length === 1 ? '' : 's'} to CSV.`, 'success');
+      } catch (err) {
+        console.error('CSV export error:', err);
+        showToast('Unable to export CSV file in this browser.', 'error');
+      }
+    });
+
+    document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+      pendingDeleteAssignmentId = null;
+      const delModal = document.getElementById('confirm-delete-modal');
+      delModal.classList.add('hidden');
+      delModal.classList.remove('flex');
+    });
+
+    document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+      if (!pendingDeleteAssignmentId) return;
+      const id = pendingDeleteAssignmentId;
+      pendingDeleteAssignmentId = null;
+      const delModal = document.getElementById('confirm-delete-modal');
+      delModal.classList.add('hidden');
+      delModal.classList.remove('flex');
+      try {
+        await deleteAssignmentRecord(id);
+        showToast('Assignment deleted.', 'info');
+      } catch (err) {
+        console.error('Delete error:', err);
+        showToast('Failed to delete assignment.', 'error');
+      }
+    });
+
+    /* ==================== MODEL ANSWER KEY VIEW MODAL ==================== */
+    function openViewKeyModal(assign) {
+      document.getElementById('view-key-title').textContent = `Model Answer: ${assign.title}`;
+      const contentEl = document.getElementById('view-key-content');
+      if (assign.modelAnswerType === 'pdf') {
+        contentEl.textContent = `Attached PDF Model Answer: ${assign.modelAnswerFileName || 'model_answer.pdf'}\n\nThis PDF is sent directly to the OCR grader when students submit their completed workbook.`;
+      } else {
+        contentEl.textContent = assign.modelAnswerText || 'No text answer key provided.';
+      }
+      const modal = document.getElementById('view-key-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('close-view-key-modal').addEventListener('click', () => {
+      const modal = document.getElementById('view-key-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    /* ==================== CREATE ASSIGNMENT MODAL ==================== */
+    const createAssignModal = document.getElementById('create-assignment-modal');
+    const modelDropZone = document.getElementById('model-drop-zone');
+    const modelPdfInput = document.getElementById('model-pdf-input');
+    const modelPdfSelected = document.getElementById('model-pdf-selected');
+    const modelPdfFilename = document.getElementById('model-pdf-filename');
+
+    function setModelAnswerMode(mode) {
+      modelAnswerMode = mode;
+      const pdfBtn = document.getElementById('mode-pdf-btn');
+      const textBtn = document.getElementById('mode-text-btn');
+      const pdfWrap = document.getElementById('model-pdf-wrap');
+      const textWrap = document.getElementById('model-text-wrap');
+      if (mode === 'pdf') {
+        pdfBtn.className = 'py-2 rounded-lg bg-white text-ywc-green-900 shadow-sm transition-all';
+        textBtn.className = 'py-2 rounded-lg text-slate-500 hover:text-ywc-green-800 transition-all';
+        pdfWrap.classList.remove('hidden');
+        textWrap.classList.add('hidden');
+      } else {
+        textBtn.className = 'py-2 rounded-lg bg-white text-ywc-green-900 shadow-sm transition-all';
+        pdfBtn.className = 'py-2 rounded-lg text-slate-500 hover:text-ywc-green-800 transition-all';
+        textWrap.classList.remove('hidden');
+        pdfWrap.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('mode-pdf-btn').addEventListener('click', () => setModelAnswerMode('pdf'));
+    document.getElementById('mode-text-btn').addEventListener('click', () => setModelAnswerMode('text'));
+
+    document.getElementById('t-new-assign-btn').addEventListener('click', () => {
+      document.getElementById('create-assign-form').reset();
+      document.getElementById('assign-subject').value = 'Junior Form Science (IS)';
+      selectedModelPdfFile = null;
+      modelPdfSelected.classList.add('hidden');
+      setModelAnswerMode('pdf');
+      createAssignModal.classList.remove('hidden');
+      createAssignModal.classList.add('flex');
+      refreshIcons();
+    });
+
+    function closeCreateAssignModal() {
+      createAssignModal.classList.add('hidden');
+      createAssignModal.classList.remove('flex');
+    }
+
+    document.getElementById('close-create-assign-modal').addEventListener('click', closeCreateAssignModal);
+    document.getElementById('cancel-create-assign-btn').addEventListener('click', closeCreateAssignModal);
+
+    modelDropZone.addEventListener('click', () => modelPdfInput.click());
+    modelDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      modelDropZone.classList.add('border-ywc-green-600', 'bg-ywc-green-50/50');
+    });
+    modelDropZone.addEventListener('dragleave', () => {
+      modelDropZone.classList.remove('border-ywc-green-600', 'bg-ywc-green-50/50');
+    });
+    modelDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      modelDropZone.classList.remove('border-ywc-green-600', 'bg-ywc-green-50/50');
+      const file = e.dataTransfer.files?.[0];
+      if (validatePdfFile(file)) {
+        selectedModelPdfFile = file;
+        modelPdfFilename.textContent = file.name;
+        modelPdfSelected.classList.remove('hidden');
+      }
+    });
+    modelPdfInput.addEventListener('change', () => {
+      const file = modelPdfInput.files?.[0];
+      if (validatePdfFile(file)) {
+        selectedModelPdfFile = file;
+        modelPdfFilename.textContent = file.name;
+        modelPdfSelected.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('create-assign-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('assign-title').value.trim();
+      const formLevel = document.getElementById('assign-form-level').value;
+      const subject = document.getElementById('assign-subject').value.trim();
+      const dueDate = document.getElementById('assign-due-date').value;
+      const description = document.getElementById('assign-description').value.trim();
+      const answerText = document.getElementById('model-answer-text').value.trim();
+      const saveBtn = document.getElementById('save-assign-btn');
+
+      if (!title || !subject) {
+        showToast('Please enter both a title and subject.', 'error');
+        return;
+      }
+      if (modelAnswerMode === 'pdf' && !selectedModelPdfFile) {
+        showToast('Please upload a Model Answer PDF or switch to Paste Text Key.', 'error');
+        return;
+      }
+      if (modelAnswerMode === 'text' && !answerText) {
+        showToast('Please paste the model answer key text.', 'error');
+        return;
+      }
+
+      saveBtn.disabled = true;
+      try {
+        let modelAnswerPdfBase64 = '';
+        let modelAnswerFileName = '';
+        if (modelAnswerMode === 'pdf' && selectedModelPdfFile) {
+          modelAnswerPdfBase64 = await fileToBase64(selectedModelPdfFile);
+          modelAnswerFileName = selectedModelPdfFile.name;
+        }
+
+        await createAssignmentRecord({
+          title,
+          formLevel,
+          subject,
+          dueDate,
+          description,
+          modelAnswerType: modelAnswerMode,
+          modelAnswerPdfBase64,
+          modelAnswerFileName,
+          modelAnswerText: modelAnswerMode === 'text' ? answerText : '',
+          sections: null,
+          createdByEmail: currentUser.email,
+          createdByName: currentUser.name,
+          createdAt: new Date().toISOString()
+        });
+
+        closeCreateAssignModal();
+        showToast(`${formLevel} assignment published successfully!`, 'success');
+      } catch (err) {
+        console.error('Publish assignment error:', err);
+        showToast(err.message || 'Failed to publish assignment.', 'error');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    /* ==================== STUDENT DASHBOARD LOGIC ==================== */
+    const sTabAssignments = document.getElementById('s-tab-assignments');
+    const sTabHistory = document.getElementById('s-tab-history');
+    const sPanelAssignments = document.getElementById('s-panel-assignments');
+    const sPanelHistory = document.getElementById('s-panel-history');
+
+    sTabAssignments.addEventListener('click', () => {
+      sTabAssignments.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-ywc-green-700 text-ywc-green-800 transition-colors';
+      sTabHistory.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800 transition-colors';
+      sPanelAssignments.classList.remove('hidden');
+      sPanelHistory.classList.add('hidden');
+      document.getElementById('s-form-filter-bar').classList.remove('hidden');
+    });
+
+    sTabHistory.addEventListener('click', () => {
+      sTabHistory.className = 'px-4 py-2.5 text-sm font-bold border-b-2 border-ywc-green-700 text-ywc-green-800 transition-colors';
+      sTabAssignments.className = 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800 transition-colors';
+      sPanelHistory.classList.remove('hidden');
+      sPanelAssignments.classList.add('hidden');
+      document.getElementById('s-form-filter-bar').classList.add('hidden');
+    });
+
+    document.getElementById('student-banner-goto-history').addEventListener('click', () => {
+      sTabHistory.click();
+    });
+
+    document.querySelectorAll('.s-form-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        studentFormFilter = pill.dataset.sFormFilter;
+        document.querySelectorAll('.s-form-pill').forEach(b => {
+          b.className = b === pill
+            ? 's-form-pill px-3 py-1 rounded-full text-xs font-bold bg-ywc-green-700 text-white transition-all'
+            : 's-form-pill px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-ywc-green-400 transition-all';
+        });
+        renderStudentDashboard();
+      });
+    });
+
+    function renderStudentDashboard() {
+      const mySubs = submissions.filter(s => s.studentEmail === currentUser.email);
+      const pendingCorrections = mySubs.filter(s => s.status === 'corrections_required');
+
+      const banner = document.getElementById('student-corrections-banner');
+      if (pendingCorrections.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('student-corrections-banner-text').textContent =
+          `You have ${pendingCorrections.length} workbook submission${pendingCorrections.length === 1 ? '' : 's'} with wrong answers that require a corrected PDF re-upload.`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      document.getElementById('s-stat-completed').textContent = mySubs.length;
+      document.getElementById('s-stat-pending').textContent = pendingCorrections.length;
+      if (mySubs.length > 0) {
+        const avg = Math.round(mySubs.reduce((acc, s) => acc + (Number(s.percentage) || 0), 0) / mySubs.length);
+        document.getElementById('s-stat-average').textContent = `${avg}%`;
+      } else {
+        document.getElementById('s-stat-average').textContent = '—';
+      }
+
+      const filteredAssigns = studentFormFilter === 'all'
+        ? assignments
+        : assignments.filter(a => (a.formLevel || 'S.1') === studentFormFilter);
+
+      if (filteredAssigns.length === 0) {
+        sPanelAssignments.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-ywc-green-200 p-12 text-center">
+            <i data-lucide="book-open" class="w-10 h-10 text-ywc-green-300 mx-auto mb-3"></i>
+            <h3 class="text-base font-bold text-slate-800">No assignments available for this form</h3>
+            <p class="text-sm text-slate-500 mt-1">Switch form filter or ask your Science teacher to publish one.</p>
+          </div>`;
+      } else {
+        sPanelAssignments.innerHTML = filteredAssigns.map(a => {
+          const existingSub = mySubs.find(s => s.assignmentId === a.id);
+          const needsFix = existingSub && existingSub.status === 'corrections_required';
+          const statusHtml = existingSub
+            ? getSubmissionStatusBadge(existingSub.status)
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Not Submitted</span>`;
+
+          return `
+            <div class="bg-white rounded-2xl border ${needsFix ? 'border-ywc-red-300 ring-1 ring-ywc-red-100 border-t-4 border-t-ywc-red-700' : 'border-ywc-green-100 border-t-4 border-t-ywc-green-700'} p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                  <div class="flex items-center gap-1.5">
+                    ${getFormBadge(a.formLevel)}
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(a.subject)}</span>
+                  </div>
+                  ${statusHtml}
+                </div>
+                <h3 class="text-base font-bold text-ywc-green-900 mb-1.5">${escapeHtml(a.title)}</h3>
+                <p class="text-xs text-slate-500 mb-3">${escapeHtml(a.description || 'Upload your completed workbook PDF for OCR marking and feedback.')}</p>
+                ${a.dueDate ? `<p class="text-[11px] font-semibold text-ywc-gold-700 mb-3 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> Due: ${escapeHtml(a.dueDate)}</p>` : ''}
+              </div>
+              <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                ${needsFix ? `
+                  <button type="button" data-correct-sub-id="${escapeHtml(existingSub.id)}" class="open-correction-btn flex-1 py-2.5 px-4 rounded-xl bg-ywc-red-700 hover:bg-ywc-red-800 text-white text-xs font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Upload Correction PDF</span>
+                  </button>
+                ` : `
+                  <button type="button" data-upload-assign-id="${escapeHtml(a.id)}" class="open-upload-btn flex-1 py-2.5 px-4 rounded-xl bg-ywc-green-700 hover:bg-ywc-green-800 text-white text-xs font-semibold shadow-sm inline-flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>${existingSub ? 'New Submission' : 'Upload Workbook PDF'}</span>
+                  </button>
+                `}
+                ${existingSub ? `
+                  <button type="button" data-view-sub-id="${escapeHtml(existingSub.id)}" class="view-my-report-btn py-2.5 px-3 rounded-xl bg-ywc-green-50 hover:bg-ywc-green-100 text-ywc-green-800 border border-ywc-green-200 text-xs font-semibold transition-all">
+                    Report
+                  </button>
+                ` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+        sPanelAssignments.querySelectorAll('.open-upload-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const assign = assignments.find(a => a.id === btn.dataset.uploadAssignId);
+            if (assign) openUploadModal(assign, null);
+          });
+        });
+        sPanelAssignments.querySelectorAll('.open-correction-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sub = submissions.find(s => s.id === btn.dataset.correctSubId);
+            const assign = sub ? assignments.find(a => a.id === sub.assignmentId) : null;
+            if (sub && assign) openUploadModal(assign, sub);
+          });
+        });
+        sPanelAssignments.querySelectorAll('.view-my-report-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sub = submissions.find(s => s.id === btn.dataset.viewSubId);
+            if (sub) openReportModal(sub);
+          });
+        });
+      }
+
+      const tbody = document.getElementById('s-history-tbody');
+      if (mySubs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center text-slate-400">
+              <p class="text-sm font-medium">You haven't submitted any workbooks yet.</p>
+            </td>
+          </tr>`;
+      } else {
+        tbody.innerHTML = mySubs.map(sub => {
+          const attempts = sub.attempts || [{ percentage: sub.percentage }];
+          const origPct = attempts[0]?.percentage ?? sub.percentage ?? 0;
+          const pct = sub.percentage ?? 0;
+          const scoreColor = pct >= 80
+            ? 'bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200'
+            : pct >= 50
+              ? 'bg-ywc-gold-50 text-ywc-gold-700 border border-ywc-gold-300'
+              : 'bg-ywc-red-50 text-ywc-red-800 border border-ywc-red-200';
+          const scoreLabel = attempts.length > 1 ? `${origPct}% → ${pct}%` : `${sub.score}/${sub.totalQuestions} (${pct}%)`;
+          const commentPreview = sub.teacherComment
+            ? `<span class="text-slate-700 line-clamp-1">${escapeHtml(sub.teacherComment)}</span>`
+            : `<span class="text-slate-400 italic text-xs">No teacher comment yet</span>`;
+
+          return `
+            <tr class="hover:bg-ywc-green-50/30 transition-colors">
+              <td class="py-3.5 px-5">
+                <div class="font-semibold text-slate-900">${escapeHtml(sub.assignmentTitle)}</div>
+                <div class="text-xs text-slate-400">${escapeHtml(sub.selectedSection && sub.selectedSection !== 'ALL' ? 'Section ' + sub.selectedSection : (sub.assignmentSubject || ''))}</div>
+              </td>
+              <td class="py-3.5 px-5">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${scoreColor}">${scoreLabel}</span>
+              </td>
+              <td class="py-3.5 px-5">${getSubmissionStatusBadge(sub.status)}</td>
+              <td class="py-3.5 px-5 text-slate-500 text-xs whitespace-nowrap">${formatDate(sub.submittedAt)}</td>
+              <td class="py-3.5 px-5 max-w-xs">${commentPreview}</td>
+              <td class="py-3.5 px-5 text-right space-x-1.5 whitespace-nowrap">
+                ${sub.status === 'corrections_required' ? `
+                  <button type="button" data-correct-sub-id="${escapeHtml(sub.id)}" class="history-correction-btn px-3 py-1.5 rounded-lg bg-ywc-red-700 hover:bg-ywc-red-800 text-white text-xs font-semibold transition-colors">
+                    Fix &amp; Re-upload
+                  </button>
+                ` : ''}
+                <button type="button" data-view-sub-id="${escapeHtml(sub.id)}" class="view-history-report-btn px-3 py-1.5 rounded-lg bg-ywc-green-50 hover:bg-ywc-green-100 text-ywc-green-800 border border-ywc-green-200 text-xs font-semibold transition-colors">
+                  Report
+                </button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('.view-history-report-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sub = submissions.find(s => s.id === btn.dataset.viewSubId);
+            if (sub) openReportModal(sub);
+          });
+        });
+        tbody.querySelectorAll('.history-correction-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sub = submissions.find(s => s.id === btn.dataset.correctSubId);
+            const assign = sub ? assignments.find(a => a.id === sub.assignmentId) : null;
+            if (sub && assign) openUploadModal(assign, sub);
+          });
+        });
+      }
+      refreshIcons();
+    }
+
+    /* ==================== JUNIOR FORM SCIENCE LAB GUIDE MODAL ==================== */
+    const labGuideModal = document.getElementById('lab-guide-modal');
+
+    function openLabGuide() {
+      labGuideModal.classList.remove('hidden');
+      labGuideModal.classList.add('flex');
+      refreshIcons();
+    }
+
+    document.getElementById('open-lab-guide-btn').addEventListener('click', openLabGuide);
+    document.getElementById('student-open-lab-guide-btn').addEventListener('click', openLabGuide);
+    document.getElementById('close-lab-guide-modal').addEventListener('click', () => {
+      labGuideModal.classList.add('hidden');
+      labGuideModal.classList.remove('flex');
+    });
+
+    function renderApparatusReference(query) {
+      const q = (query || '').trim().toLowerCase();
+      const filtered = UNIT_1_APPARATUS.filter(item =>
+        !q ||
+        item.letter.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        item.use.toLowerCase().includes(q)
+      );
+      const grid = document.getElementById('apparatus-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-6">No apparatus matches "${escapeHtml(query)}".</p>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-3 rounded-xl border border-ywc-green-100 bg-ywc-green-50/40 flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-lg bg-ywc-green-700 text-ywc-gold-200 font-extrabold text-[11px] flex items-center justify-center shrink-0">${escapeHtml(item.letter)}</span>
+          <div>
+            <p class="font-bold text-ywc-green-900">${escapeHtml(item.name)}</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(item.use)}</p>
+          </div>
+        </div>`).join('');
+    }
+
+    document.getElementById('apparatus-search').addEventListener('input', (e) => {
+      renderApparatusReference(e.target.value);
+    });
+
+    document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.labTab;
+        document.querySelectorAll('.lab-tab-btn').forEach(b => {
+          b.className = b === btn
+            ? 'lab-tab-btn whitespace-nowrap px-4 py-3 text-xs font-bold border-b-2 border-ywc-green-700 text-ywc-green-900'
+            : 'lab-tab-btn whitespace-nowrap px-4 py-3 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-ywc-green-800';
+        });
+        ['apparatus', 'bunsen', 'variables', 'units'].forEach(key => {
+          const panel = document.getElementById(`lab-panel-${key}`);
+          if (key === target) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    /* ==================== STUDENT PDF UPLOAD & OCR GRADING ==================== */
+    const uploadModal = document.getElementById('upload-workbook-modal');
+    const studentDropZone = document.getElementById('student-drop-zone');
+    const studentPdfInput = document.getElementById('student-pdf-input');
+    const studentPdfSelected = document.getElementById('student-pdf-selected');
+    const studentPdfFilename = document.getElementById('student-pdf-filename');
+    const submitGradeBtn = document.getElementById('submit-grade-btn');
+
+    function openUploadModal(assignment, correctionSub = null) {
+      activeUploadAssignment = assignment;
+      activeCorrectionSubmission = correctionSub;
+      selectedStudentPdfFile = null;
+      studentPdfInput.value = '';
+      studentPdfSelected.classList.add('hidden');
+      submitGradeBtn.disabled = true;
+      document.getElementById('upload-reflection-note').value = '';
+
+      const heading = document.getElementById('upload-modal-heading');
+      const notice = document.getElementById('upload-correction-notice');
+      const secWrap = document.getElementById('upload-section-selector-wrap');
+      const secSelect = document.getElementById('upload-section-select');
+      const reflectWrap = document.getElementById('upload-reflection-wrap');
+      const btnText = document.getElementById('submit-grade-btn-text');
+
+      document.getElementById('upload-modal-assign-title').textContent = `[${assignment.formLevel || 'S.1'}] ${assignment.subject} • ${assignment.title}`;
+
+      if (correctionSub) {
+        const wrongQs = (correctionSub.questions || []).filter(q => q.status !== 'correct').map(q => q.questionNumber);
+        heading.textContent = 'Upload Correction Version (PDF)';
+        btnText.textContent = 'OCR & Verify Corrections';
+        notice.classList.remove('hidden');
+        reflectWrap.classList.remove('hidden');
+        document.getElementById('upload-correction-questions-text').textContent =
+          `Please upload your corrected PDF fixing: ${wrongQs.length ? wrongQs.join(', ') : 'the previously wrong questions'}.`;
+        secWrap.classList.add('hidden');
+      } else {
+        heading.textContent = 'Submit Workbook PDF';
+        btnText.textContent = 'OCR & Auto-Grade';
+        notice.classList.add('hidden');
+        reflectWrap.classList.add('hidden');
+
+        if (assignment.sections && Object.keys(assignment.sections).length > 0) {
+          secWrap.classList.remove('hidden');
+          secSelect.innerHTML = `<option value="ALL">All Sections (Complete Unit)</option>` +
+            Object.keys(assignment.sections).map(k => `<option value="${escapeHtml(k)}">Section ${escapeHtml(k)}</option>`).join('');
+        } else {
+          secWrap.classList.add('hidden');
+        }
+      }
+
+      uploadModal.classList.remove('hidden');
+      uploadModal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeUploadModal() {
+      uploadModal.classList.add('hidden');
+      uploadModal.classList.remove('flex');
+    }
+
+    document.getElementById('close-upload-modal').addEventListener('click', closeUploadModal);
+    document.getElementById('cancel-upload-modal').addEventListener('click', closeUploadModal);
+
+    studentDropZone.addEventListener('click', () => studentPdfInput.click());
+    studentDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      studentDropZone.classList.add('border-ywc-green-600', 'bg-ywc-green-50/50');
+    });
+    studentDropZone.addEventListener('dragleave', () => {
+      studentDropZone.classList.remove('border-ywc-green-600', 'bg-ywc-green-50/50');
+    });
+    studentDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      studentDropZone.classList.remove('border-ywc-green-600', 'bg-ywc-green-50/50');
+      const file = e.dataTransfer.files?.[0];
+      if (validatePdfFile(file)) {
+        selectedStudentPdfFile = file;
+        studentPdfFilename.textContent = file.name;
+        studentPdfSelected.classList.remove('hidden');
+        submitGradeBtn.disabled = false;
+      }
+    });
+    studentPdfInput.addEventListener('change', () => {
+      const file = studentPdfInput.files?.[0];
+      if (validatePdfFile(file)) {
+        selectedStudentPdfFile = file;
+        studentPdfFilename.textContent = file.name;
+        studentPdfSelected.classList.remove('hidden');
+        submitGradeBtn.disabled = false;
+      }
+    });
+
+    function setGradingStep(stepNum, statusText) {
+      document.getElementById('grading-status-text').textContent = statusText;
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`step-${i}`);
+        const badge = el.querySelector('span');
+        if (i < stepNum) {
+          el.className = 'flex items-center gap-2.5 text-ywc-green-700 font-semibold';
+          badge.className = 'w-5 h-5 rounded-full bg-ywc-green-100 text-ywc-green-800 flex items-center justify-center shrink-0';
+          badge.textContent = '✓';
+        } else if (i === stepNum) {
+          el.className = 'flex items-center gap-2.5 text-ywc-red-700 font-semibold';
+          badge.className = 'w-5 h-5 rounded-full bg-ywc-red-100 text-ywc-red-800 flex items-center justify-center shrink-0';
+          badge.textContent = String(i);
+        } else {
+          el.className = 'flex items-center gap-2.5 text-slate-400';
+          badge.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0';
+          badge.textContent = String(i);
+        }
+      }
+    }
+
+    submitGradeBtn.addEventListener('click', async () => {
+      if (!activeUploadAssignment || !selectedStudentPdfFile || !currentUser) return;
+
+      const isCorrection = !!activeCorrectionSubmission;
+      const selectedSection = isCorrection
+        ? (activeCorrectionSubmission.selectedSection || 'ALL')
+        : (document.getElementById('upload-section-select')?.value || 'ALL');
+      const reflectionNote = isCorrection
+        ? (document.getElementById('upload-reflection-note').value.trim())
+        : '';
+      const assignmentRef = activeUploadAssignment;
+      const correctionRef = activeCorrectionSubmission;
+      const fileRef = selectedStudentPdfFile;
+
+      closeUploadModal();
+      const overlay = document.getElementById('grading-overlay');
+      document.getElementById('grading-overlay-title').textContent = isCorrection
+        ? 'Checking Your Correction PDF...'
+        : 'Running OCR & Grading...';
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      let stepTimer1 = null;
+      let stepTimer2 = null;
+
+      try {
+        setGradingStep(1, 'Reading your uploaded PDF file...');
+        const studentPdfBase64 = await fileToBase64(fileRef);
+
+        setGradingStep(2, 'Running OCR on handwritten and printed answers...');
+        stepTimer1 = setTimeout(() => setGradingStep(3, 'Marking transcribed answers against the Model Answer Key...'), 2200);
+        stepTimer2 = setTimeout(() => setGradingStep(4, 'Generating question-by-question explanations and comments...'), 4800);
+
+        const gradingResult = await gradeWithGemini(
+          assignmentRef,
+          studentPdfBase64,
+          selectedSection,
+          isCorrection ? correctionRef : null
+        );
+        clearTimeout(stepTimer1);
+        clearTimeout(stepTimer2);
+        setGradingStep(4, 'Saving report...');
+
+        const questions = Array.isArray(gradingResult.questions) ? gradingResult.questions : [];
+        const computedTotal = questions.reduce((acc, q) => acc + (Number(q.maxMarks) || 1), 0);
+        const totalMarks = Number(gradingResult.totalMarks) > 0 ? Number(gradingResult.totalMarks) : (computedTotal || 1);
+        const computedAwarded = questions.reduce((acc, q) => acc + (Number(q.marksAwarded) || 0), 0);
+        const awardedMarks = Number.isFinite(Number(gradingResult.score)) ? Number(gradingResult.score) : computedAwarded;
+        const percentage = Math.max(0, Math.min(100, Math.round((awardedMarks / totalMarks) * 100)));
+        const hasWrong = questions.some(q => q.status === 'wrong' || q.status === 'partial') || percentage < 100;
+
+        const newAttempt = {
+          attemptNumber: isCorrection ? ((correctionRef.attempts?.length || 1) + 1) : 1,
+          label: isCorrection ? `Correction #${(correctionRef.attempts?.length || 1)}` : 'Original Attempt',
+          fileName: fileRef.name,
+          reflectionNote,
+          score: awardedMarks,
+          totalMarks,
+          percentage,
+          ocrSummary: gradingResult.ocrSummary || 'OCR completed on uploaded PDF.',
+          overallFeedback: gradingResult.overallFeedback || 'Workbook graded successfully.',
+          questions,
+          submittedAt: new Date().toISOString()
+        };
+
+        if (isCorrection) {
+          const prevAttempts = correctionRef.attempts && correctionRef.attempts.length > 0
+            ? correctionRef.attempts
+            : [{
+                attemptNumber: 1,
+                label: 'Original Attempt',
+                fileName: correctionRef.studentFileName || 'workbook.pdf',
+                reflectionNote: '',
+                score: correctionRef.score,
+                totalMarks: correctionRef.totalQuestions,
+                percentage: correctionRef.percentage,
+                ocrSummary: correctionRef.ocrSummary || '',
+                overallFeedback: correctionRef.aiComment || '',
+                questions: correctionRef.questions || [],
+                submittedAt: correctionRef.submittedAt
+              }];
+
+          const updatedAttempts = [...prevAttempts, newAttempt];
+          const newStatus = hasWrong ? 'corrections_required' : 'corrections_completed';
+
+          const updatePayload = {
+            score: awardedMarks,
+            totalQuestions: totalMarks,
+            percentage,
+            questions,
+            ocrSummary: newAttempt.ocrSummary,
+            aiComment: newAttempt.overallFeedback,
+            studentFileName: fileRef.name,
+            attempts: updatedAttempts,
+            status: newStatus,
+            updatedAt: new Date().toISOString()
+          };
+
+          await updateSubmissionRecord(correctionRef.id, updatePayload);
+          const updatedSub = { ...correctionRef, ...updatePayload };
+
+          showToast(
+            newStatus === 'corrections_completed'
+              ? `Well done! All corrections completed (${percentage}%).`
+              : `Correction checked (${percentage}%). Some questions still need fixing.`,
+            newStatus === 'corrections_completed' ? 'success' : 'info'
+          );
+          openReportModal(updatedSub, updatedAttempts.length - 1);
+        } else {
+          const status = hasWrong ? 'corrections_required' : 'perfect';
+          const submissionData = {
+            assignmentId: assignmentRef.id,
+            assignmentTitle: assignmentRef.title,
+            assignmentSubject: assignmentRef.subject,
+            formLevel: assignmentRef.formLevel || 'S.1',
+            selectedSection,
+            studentEmail: currentUser.email,
+            studentName: currentUser.name,
+            studentClass: currentUser.studentClass || '',
+            classNo: currentUser.classNo || '',
+            house: currentUser.house || '',
+            studentFileName: fileRef.name,
+            score: awardedMarks,
+            totalQuestions: totalMarks,
+            percentage,
+            ocrSummary: newAttempt.ocrSummary,
+            questions,
+            aiComment: newAttempt.overallFeedback,
+            teacherComment: '',
+            attempts: [newAttempt],
+            status,
+            submittedAt: new Date().toISOString()
+          };
+
+          const savedSub = await createSubmissionRecord(submissionData);
+          showToast(
+            status === 'perfect'
+              ? `Perfect score! ${awardedMarks}/${totalMarks} (100%).`
+              : `Graded: ${awardedMarks}/${totalMarks} (${percentage}%). Corrections required.`,
+            status === 'perfect' ? 'success' : 'info'
+          );
+          openReportModal(savedSub, 0);
+        }
+      } catch (err) {
+        console.error('Grading error:', err);
+        showToast(err.message || 'Failed to OCR & grade workbook. Please check your PDF and try again.', 'error');
+      } finally {
+        if (stepTimer1) clearTimeout(stepTimer1);
+        if (stepTimer2) clearTimeout(stepTimer2);
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    });
+
+    /* ==================== GEMINI API AUTOMATED PDF OCR & GRADING ==================== */
+    async function gradeWithGemini(assignment, studentPdfBase64, selectedSection = 'ALL', previousSubmission = null) {
+      const apiKey = ""; // Provided automatically at runtime in supported preview environments
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      let correctionContext = '';
+      if (previousSubmission) {
+        const prevWrong = (previousSubmission.questions || [])
+          .filter(q => q.status !== 'correct')
+          .map(q => `- Q${q.questionNumber}: previously answered "${q.studentAnswer}", model answer "${q.modelAnswer}"`)
+          .join('\n');
+        correctionContext = `\nIMPORTANT: This is a CORRECTION RE-UPLOAD by the student.
+Previously wrong/partial questions that needed fixing:
+${prevWrong}
+Please OCR the student's new corrected PDF, verify whether each previously wrong question is now corrected, and return the complete updated question list (keeping previously correct questions as correct unless changed, and updating the corrected questions with new status, marks, explanation, and encouraging comment).`;
+      }
+
+      const parts = [
+        {
+          text: `You are an expert, encouraging Integrated Science teacher and OCR specialist for Ying Wa College (Hong Kong, Junior Form ${assignment.formLevel || 'S.1'}).
+Follow these steps carefully:
+1. Perform thorough OCR on every page of the STUDENT'S WORKBOOK PDF (which may contain handwriting, circled MCQ letters, tick marks, or labelled apparatus diagrams) and transcribe their answers accurately.
+2. Match each transcribed answer against the TEACHER'S MODEL ANSWER KEY. Only grade questions that appear in the student's uploaded PDF (or the selected section).
+3. Mark each question strictly as "correct", "wrong", or "partial", award marks (marksAwarded and maxMarks), and provide BOTH:
+   - "explanation": clear scientific explanation of why the answer is right or how to reach the model answer (using accurate Junior Form Science terminology).
+   - "comment": short, encouraging teacher-style comment for the student on that question.
+4. Provide an "ocrSummary" describing what you read from the PDF, and an "overallFeedback" summary comment reflecting diligence and accuracy.${correctionContext}`
+        }
+      ];
+
+      let modelPdfData = assignment.modelAnswerPdfBase64 || '';
+      if (!modelPdfData && assignment.pdfCacheKey) {
+        try {
+          modelPdfData = localStorage.getItem(assignment.pdfCacheKey) || '';
+        } catch {
+          modelPdfData = '';
+        }
+      }
+
+      if (assignment.modelAnswerType === 'pdf' && modelPdfData) {
+        parts.push({ text: "TEACHER'S MODEL ANSWER PDF:" });
+        parts.push({
+          inlineData: {
+            mimeType: "application/pdf",
+            data: modelPdfData
+          }
+        });
+      } else {
+        const keyText = (selectedSection !== 'ALL' && assignment.sections && assignment.sections[selectedSection])
+          ? assignment.sections[selectedSection]
+          : assignment.modelAnswerText;
+        parts.push({
+          text: `TEACHER'S MODEL ANSWER KEY${selectedSection !== 'ALL' ? ` (Section ${selectedSection})` : ''}:\n${keyText || 'No model answer key text provided.'}`
+        });
+      }
+
+      parts.push({ text: "STUDENT'S COMPLETED WORKBOOK PDF (RUN OCR ON THIS):" });
+      parts.push({
+        inlineData: {
+          mimeType: "application/pdf",
+          data: studentPdfBase64
+        }
+      });
+
+      const payload = {
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              score: { type: "NUMBER" },
+              totalMarks: { type: "NUMBER" },
+              ocrSummary: { type: "STRING" },
+              overallFeedback: { type: "STRING" },
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    questionNumber: { type: "STRING" },
+                    status: { type: "STRING", enum: ["correct", "wrong", "partial"] },
+                    marksAwarded: { type: "NUMBER" },
+                    maxMarks: { type: "NUMBER" },
+                    studentAnswer: { type: "STRING" },
+                    modelAnswer: { type: "STRING" },
+                    explanation: { type: "STRING" },
+                    comment: { type: "STRING" }
+                  },
+                  required: ["questionNumber", "status", "marksAwarded", "maxMarks", "studentAnswer", "modelAnswer", "explanation", "comment"]
+                }
+              }
+            },
+            required: ["score", "totalMarks", "ocrSummary", "overallFeedback", "questions"]
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            const errText = await response.text().catch(() => '');
+            if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`Grading API error (${response.status}): ${errText.slice(0, 140) || 'Please try again later.'}`);
+          }
+
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!rawText) {
+            throw new Error('The AI grader returned an empty response. Please try again.');
+          }
+          const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+          return JSON.parse(cleaned);
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastError || new Error('Unable to reach the OCR grading service.');
+    }
+
+    /* ==================== DETAILED GRADING REPORT MODAL ==================== */
+    const reportModal = document.getElementById('report-modal');
+
+    document.getElementById('print-report-btn').addEventListener('click', () => {
+      window.print();
+    });
+
+    function openReportModal(sub, attemptIndex = null) {
+      activeReportSubmission = sub;
+      const attempts = sub.attempts && sub.attempts.length > 0
+        ? sub.attempts
+        : [{
+            attemptNumber: 1,
+            label: 'Original Attempt',
+            fileName: sub.studentFileName || 'workbook.pdf',
+            reflectionNote: '',
+            score: sub.score,
+            totalMarks: sub.totalQuestions,
+            percentage: sub.percentage,
+            ocrSummary: sub.ocrSummary || '',
+            overallFeedback: sub.aiComment || '',
+            questions: sub.questions || [],
+            submittedAt: sub.submittedAt
+          }];
+
+      activeReportAttemptIdx = attemptIndex !== null ? attemptIndex : attempts.length - 1;
+      activeQuestionFilter = 'all';
+
+      document.querySelectorAll('.q-filter-btn').forEach(b => {
+        b.className = b.dataset.qfilter === 'all'
+          ? 'q-filter-btn px-3 py-1 rounded-lg bg-white text-ywc-green-900 shadow-sm'
+          : 'q-filter-btn px-3 py-1 rounded-lg text-slate-600 hover:text-ywc-green-900';
+      });
+
+      document.getElementById('report-subject-badge').textContent = `${sub.formLevel || 'S.1'} • ${sub.assignmentSubject || 'Junior Science'}`;
+      document.getElementById('report-status-badge').innerHTML = getSubmissionStatusBadge(sub.status);
+      document.getElementById('report-title').textContent = sub.assignmentTitle;
+
+      const attemptsBar = document.getElementById('report-attempts-bar');
+      const attemptsTabs = document.getElementById('report-attempts-tabs');
+      const beforeAfter = document.getElementById('report-before-after');
+
+      if (attempts.length > 1) {
+        attemptsBar.classList.remove('hidden');
+        attemptsTabs.innerHTML = attempts.map((att, idx) => `
+          <button type="button" data-att-idx="${idx}" class="att-tab-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all ${idx === activeReportAttemptIdx ? 'bg-ywc-green-700 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-ywc-green-100'}">
+            ${escapeHtml(att.label)} (${att.percentage}%)
+          </button>`).join('');
+        attemptsTabs.querySelectorAll('.att-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openReportModal(sub, Number(btn.dataset.attIdx));
+          });
+        });
+
+        const firstPct = attempts[0].percentage ?? 0;
+        const latestPct = attempts[attempts.length - 1].percentage ?? 0;
+        beforeAfter.classList.remove('hidden');
+        beforeAfter.classList.add('flex');
+        beforeAfter.innerHTML = `<span>Progress:</span> <span class="text-slate-500">${firstPct}%</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-ywc-green-700"></i> <span class="text-ywc-green-700">${latestPct}%</span>`;
+      } else {
+        attemptsBar.classList.add('hidden');
+        beforeAfter.classList.add('hidden');
+      }
+
+      const att = attempts[activeReportAttemptIdx] || attempts[0];
+      const pct = att.percentage ?? 0;
+
+      const classMeta = sub.studentClass
+        ? `${sub.studentClass}${sub.classNo ? ' #' + sub.classNo : ''}${sub.house ? ' • ' + sub.house : ''} • `
+        : '';
+      document.getElementById('report-date').textContent = `Submitted ${formatDate(att.submittedAt)}`;
+      document.getElementById('report-student-info').textContent = `${classMeta}${sub.studentName} (${sub.studentEmail}) • File: ${att.fileName || 'workbook.pdf'}`;
+      document.getElementById('report-score-fraction').textContent = `${att.score} / ${att.totalMarks}`;
+
+      const pctEl = document.getElementById('report-score-percent');
+      pctEl.textContent = `${pct}%`;
+      const bar = document.getElementById('report-progress-bar');
+      bar.style.width = `${pct}%`;
+
+      if (pct >= 80) {
+        pctEl.className = 'text-lg font-bold px-2.5 py-0.5 rounded-lg bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200';
+        bar.className = 'h-3 rounded-full transition-all duration-500 bg-ywc-green-700';
+      } else if (pct >= 50) {
+        pctEl.className = 'text-lg font-bold px-2.5 py-0.5 rounded-lg bg-ywc-gold-50 text-ywc-gold-700 border border-ywc-gold-300';
+        bar.className = 'h-3 rounded-full transition-all duration-500 bg-ywc-gold-500';
+      } else {
+        pctEl.className = 'text-lg font-bold px-2.5 py-0.5 rounded-lg bg-ywc-red-50 text-ywc-red-800 border border-ywc-red-200';
+        bar.className = 'h-3 rounded-full transition-all duration-500 bg-ywc-red-700';
+      }
+
+      // Reflection Note
+      const refBox = document.getElementById('report-reflection-box');
+      if (att.reflectionNote && att.reflectionNote.trim()) {
+        refBox.classList.remove('hidden');
+        document.getElementById('report-reflection-text').textContent = att.reflectionNote;
+      } else {
+        refBox.classList.add('hidden');
+      }
+
+      const questions = att.questions || [];
+      const correctCount = questions.filter(q => q.status === 'correct').length;
+      const partialCount = questions.filter(q => q.status === 'partial').length;
+      const wrongCount = questions.filter(q => q.status === 'wrong').length;
+
+      document.getElementById('report-correct-count').textContent = `${correctCount} Correct`;
+      document.getElementById('report-wrong-count').textContent = `${wrongCount} Wrong`;
+      const partialPill = document.getElementById('report-partial-pill');
+      if (partialCount > 0) {
+        partialPill.classList.remove('hidden');
+        partialPill.classList.add('flex');
+        document.getElementById('report-partial-count').textContent = `${partialCount} Partial`;
+      } else {
+        partialPill.classList.add('hidden');
+        partialPill.classList.remove('flex');
+      }
+
+      const callout = document.getElementById('report-correction-callout');
+      const wrongQs = questions.filter(q => q.status !== 'correct').map(q => `Q${q.questionNumber}`);
+      if (currentUser && currentUser.role === 'student' && sub.status === 'corrections_required') {
+        callout.classList.remove('hidden');
+        document.getElementById('report-correction-list-text').textContent =
+          `Questions needing correction: ${wrongQs.length ? wrongQs.join(', ') : 'See wrong items below'}. Please correct them on your workbook and re-upload the PDF.`;
+      } else {
+        callout.classList.add('hidden');
+      }
+
+      document.getElementById('report-ocr-summary').textContent = att.ocrSummary || 'OCR transcription completed.';
+      document.getElementById('report-ai-comment').textContent = att.overallFeedback || 'No automated feedback available.';
+
+      const readonlyEl = document.getElementById('report-teacher-comment-readonly');
+      const editorEl = document.getElementById('report-teacher-comment-editor');
+      const textarea = document.getElementById('teacher-comment-textarea');
+      const reviewedBadge = document.getElementById('report-reviewed-badge');
+
+      if (sub.teacherComment && sub.teacherComment.trim()) {
+        reviewedBadge.classList.remove('hidden');
+      } else {
+        reviewedBadge.classList.add('hidden');
+      }
+
+      if (currentUser && currentUser.role === 'teacher') {
+        readonlyEl.classList.add('hidden');
+        editorEl.classList.remove('hidden');
+        textarea.value = sub.teacherComment || '';
+      } else {
+        editorEl.classList.add('hidden');
+        readonlyEl.classList.remove('hidden');
+        readonlyEl.textContent = sub.teacherComment && sub.teacherComment.trim()
+          ? sub.teacherComment
+          : 'Your teacher has not added a personal comment yet.';
+      }
+
+      renderReportQuestions(questions);
+
+      reportModal.classList.remove('hidden');
+      reportModal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function renderReportQuestions(questions) {
+      const qList = document.getElementById('report-questions-list');
+      let filtered = questions;
+      if (activeQuestionFilter === 'wrong') {
+        filtered = questions.filter(q => q.status === 'wrong' || q.status === 'partial');
+      } else if (activeQuestionFilter === 'correct') {
+        filtered = questions.filter(q => q.status === 'correct');
+      }
+
+      if (filtered.length === 0) {
+        qList.innerHTML = `<p class="text-sm text-slate-500 bg-white p-5 rounded-xl border border-slate-200 text-center">No questions match this filter.</p>`;
+        return;
+      }
+
+      qList.innerHTML = filtered.map(q => {
+        const isCorrect = q.status === 'correct';
+        const isPartial = q.status === 'partial';
+        const borderClass = isCorrect ? 'border-ywc-green-200' : isPartial ? 'border-ywc-gold-300' : 'border-ywc-red-200';
+        const badgeHtml = isCorrect
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-ywc-green-50 text-ywc-green-800 border border-ywc-green-200"><i data-lucide="check" class="w-3.5 h-3.5"></i> Correct</span>`
+          : isPartial
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-ywc-gold-50 text-ywc-gold-700 border border-ywc-gold-300"><i data-lucide="minus" class="w-3.5 h-3.5"></i> Partial</span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-ywc-red-50 text-ywc-red-800 border border-ywc-red-200"><i data-lucide="x" class="w-3.5 h-3.5"></i> Wrong</span>`;
+
+        const marksLabel = (q.marksAwarded !== undefined && q.maxMarks !== undefined)
+          ? `<span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(q.marksAwarded)} / ${escapeHtml(q.maxMarks)} m</span>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border ${borderClass} shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-ywc-green-900">Question ${escapeHtml(q.questionNumber)}</span>
+                ${marksLabel}
+              </div>
+              ${badgeHtml}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Student's OCR Answer</p>
+                <p class="text-sm text-slate-800 font-medium">${escapeHtml(q.studentAnswer || 'No answer detected')}</p>
+              </div>
+              <div class="bg-ywc-green-50/50 rounded-xl p-3 border border-ywc-green-100">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-ywc-green-700 mb-1">Model Answer</p>
+                <p class="text-sm text-slate-800 font-medium">${escapeHtml(q.modelAnswer || '—')}</p>
+              </div>
+            </div>
+            <div class="space-y-1.5 pt-1 text-xs leading-relaxed">
+              <p class="text-slate-700"><span class="font-bold text-ywc-green-900">Explanation:</span> ${escapeHtml(q.explanation || '')}</p>
+              ${q.comment ? `<p class="text-ywc-green-900 bg-ywc-gold-50/70 border border-ywc-gold-200 px-3 py-2 rounded-lg"><span class="font-bold text-ywc-red-800">Comment:</span> ${escapeHtml(q.comment)}</p>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+      refreshIcons();
+    }
+
+    document.querySelectorAll('.q-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeQuestionFilter = btn.dataset.qfilter;
+        document.querySelectorAll('.q-filter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'q-filter-btn px-3 py-1 rounded-lg bg-white text-ywc-green-900 shadow-sm'
+            : 'q-filter-btn px-3 py-1 rounded-lg text-slate-600 hover:text-ywc-green-900';
+        });
+        if (activeReportSubmission) {
+          const attempts = activeReportSubmission.attempts || [{ questions: activeReportSubmission.questions || [] }];
+          const att = attempts[activeReportAttemptIdx] || attempts[0];
+          renderReportQuestions(att.questions || []);
+        }
+      });
+    });
+
+    document.getElementById('report-upload-correction-btn').addEventListener('click', () => {
+      if (!activeReportSubmission) return;
+      const sub = activeReportSubmission;
+      const assign = assignments.find(a => a.id === sub.assignmentId);
+      if (!assign) {
+        showToast('Assignment not found.', 'error');
+        return;
+      }
+      reportModal.classList.add('hidden');
+      reportModal.classList.remove('flex');
+      openUploadModal(assign, sub);
+    });
+
+    document.getElementById('close-report-modal').addEventListener('click', () => {
+      reportModal.classList.add('hidden');
+      reportModal.classList.remove('flex');
+      activeReportSubmission = null;
+    });
+
+    document.getElementById('save-teacher-comment-btn').addEventListener('click', async () => {
+      if (!activeReportSubmission) return;
+      const comment = document.getElementById('teacher-comment-textarea').value.trim();
+      const btn = document.getElementById('save-teacher-comment-btn');
+      btn.disabled = true;
+      try {
+        await updateSubmissionRecord(activeReportSubmission.id, {
+          teacherComment: comment
+        });
+        activeReportSubmission.teacherComment = comment;
+        if (comment) {
+          document.getElementById('report-reviewed-badge').classList.remove('hidden');
+        } else {
+          document.getElementById('report-reviewed-badge').classList.add('hidden');
+        }
+        showToast('Teacher comment saved!', 'success');
+      } catch (err) {
+        console.error('Save comment error:', err);
+        showToast('Failed to save comment.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Boot the application
+    initApp();
+  </script>
+</body>
+</html>
